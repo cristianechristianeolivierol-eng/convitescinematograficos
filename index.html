@@ -6,6 +6,7 @@
   <meta property="og:title" content="Convite — convitesconexoesmagia" />
   <title id="pageTitle">Convite — convitesconexoesmagia</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,9 +28,14 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
 
-  <!-- MODO 1: CONVITE DE 3 PÁGINAS PARA O CONVIDADO -->
+  <!-- MODO 1: CONVITE DE 3 PÁGINAS PARA O CONVIDADO (ACESSO DIRETO SEM LOGIN) -->
   <main id="guestView" class="hidden min-h-screen bg-black flex items-center justify-center p-0 sm:p-4">
     <div id="guestCard" class="w-full max-w-[430px] min-h-screen sm:min-h-[760px] sm:max-h-[860px] bg-slate-950 sm:rounded-[2rem] sm:border sm:border-white/15 overflow-hidden shadow-2xl relative flex flex-col justify-between">
+
+      <section id="guestLoadingScreen" class="hidden w-full min-h-screen sm:min-h-[760px] bg-slate-950 flex flex-col items-center justify-center p-8 text-center space-y-3">
+        <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-sm text-slate-300">Carregando convite...</p>
+      </section>
 
       <section id="guestExpiredScreen" class="hidden w-full min-h-screen sm:min-h-[760px] bg-gradient-to-b from-slate-900 via-slate-950 to-black flex flex-col items-center justify-center p-8 text-center space-y-4">
         <div class="w-14 h-14 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl">
@@ -51,6 +57,7 @@
         />
         <div id="p1FallbackBg" class="hidden absolute inset-0 bg-gradient-to-b from-indigo-950 via-slate-900 to-black flex flex-col items-center justify-center p-6 text-center">
           <p id="p1FallbackTitle" class="font-display text-3xl font-bold text-white"></p>
+          <p id="p1FallbackSub" class="text-xs text-slate-400 mt-2"></p>
         </div>
 
         <div class="relative z-10 w-full p-8 pb-14 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col items-center text-center">
@@ -135,11 +142,14 @@
       <div>
         <h1 class="text-xl font-bold text-white">Painel — Convite Interativo de 3 Páginas</h1>
         <p class="text-xs text-slate-400">
-          Imagens e vídeos locais são salvos com segurança no navegador (IndexedDB), e links externos continuam compatíveis.
+          Integração com Supabase Storage & Banco de Dados para links externos funcionarem em qualquer dispositivo.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <span id="cloudStatusBadge" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-950/70 border border-amber-700/60 text-amber-200">
+          Verificando Supabase...
+        </span>
         <button
           type="button"
           onclick="resetFormBlank()"
@@ -157,12 +167,54 @@
       </div>
     </header>
 
+    <!-- Configuração Rápida Supabase (caso não tenha preenchido direto no código) -->
+    <details id="supabaseConfigPanel" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+      <summary class="cursor-pointer text-xs font-bold text-cyan-300 uppercase tracking-wider">
+        Configuração do Supabase (URL, Chave Anon e Bucket)
+      </summary>
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">SUPABASE_URL</label>
+          <input
+            id="cfgSupabaseUrl"
+            type="url"
+            placeholder="https://xxxxx.supabase.co"
+            oninput="updateSupabaseConfigFromInputs()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">SUPABASE_ANON_KEY</label>
+          <input
+            id="cfgSupabaseKey"
+            type="text"
+            placeholder="eyJhbGciOi..."
+            oninput="updateSupabaseConfigFromInputs()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nome do Bucket Público</label>
+          <input
+            id="cfgSupabaseBucket"
+            type="text"
+            value="convites-media"
+            oninput="updateSupabaseConfigFromInputs()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+          />
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-2">
+        Dica: você também pode colar esses valores fixos nas constantes <code class="text-cyan-300">DEFAULT_SUPABASE_URL</code> e <code class="text-cyan-300">DEFAULT_SUPABASE_ANON_KEY</code> dentro do código HTML para não precisar digitar novamente.
+      </p>
+    </details>
+
     <section class="bg-indigo-950/40 border border-indigo-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-indigo-200">Entrega Pronta para Enviar no WhatsApp</h2>
           <p class="text-xs text-slate-300">
-            Para abrir em <strong>outros aparelhos</strong>, prefira URLs públicas (Supabase/Cloudinary) ou use <strong>Baixar Convite (.html)</strong>.
+            Após clicar em <strong>Salvar Projeto na Lista</strong>, o convite e suas mídias ficam publicados na nuvem e o link abaixo abre em qualquer celular.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -288,7 +340,7 @@
 
             <div>
               <label for="p1ImageFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar imagem do computador
+                Ou selecionar imagem (envia ao Supabase)
               </label>
               <input
                 id="p1ImageFile"
@@ -344,7 +396,7 @@
 
             <div>
               <label for="p2VideoFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar vídeo do computador
+                Ou selecionar vídeo MP4 (envia ao Supabase)
               </label>
               <input
                 id="p2VideoFile"
@@ -362,7 +414,7 @@
               <button type="button" onclick="clearMedia('p2')" class="text-[11px] text-rose-300 hover:text-rose-200 px-2 py-0.5">Limpar</button>
             </div>
             <video id="adminVideoPreview" controls playsinline preload="metadata" class="w-full max-h-64 rounded-lg bg-black"></video>
-            <p id="p2VideoNote" class="text-[11px] text-slate-400"></p>
+            <p id="p2VideoNote" class="text-[11px] text-slate-400 break-all"></p>
           </div>
         </section>
 
@@ -395,7 +447,7 @@
 
             <div>
               <label for="p3ImageFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar arte do computador
+                Ou selecionar arte (envia ao Supabase)
               </label>
               <input
                 id="p3ImageFile"
@@ -432,7 +484,7 @@
             onclick="saveCurrentProject()"
             class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition"
           >
-            Salvar Projeto na Lista
+            Salvar e Publicar Convite
           </button>
         </div>
       </div>
@@ -456,7 +508,7 @@
               class="w-full h-auto block hidden pointer-events-none"
             />
             <span id="editorStagePlaceholder" class="text-xs text-slate-500 p-6 text-center">
-              Carregue a imagem da arte da Página 3 (pelo computador ou URL) para visualizar e posicionar os círculos clicáveis.
+              Carregue a imagem da arte da Página 3 para visualizar e posicionar os círculos clicáveis.
             </span>
             <div id="editorHotspotsOverlay" class="absolute inset-0 pointer-events-none"></div>
           </div>
@@ -465,13 +517,22 @@
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-white">Convites Salvos</h2>
-            <button
-              type="button"
-              onclick="purgeExpiredProjects()"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 border border-rose-800/60 text-rose-200 transition"
-            >
-              Excluir Passados
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="refreshProjectsFromCloud()"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+              >
+                Atualizar
+              </button>
+              <button
+                type="button"
+                onclick="purgeExpiredProjects()"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 border border-rose-800/60 text-rose-200 transition"
+              >
+                Excluir Passados
+              </button>
+            </div>
           </div>
           <p class="text-[11px] text-slate-400">
             Os convites permanecem ativos até às 23:59 do dia do evento.
@@ -483,19 +544,28 @@
   </div>
 
   <script>
-    const META_STORAGE_KEY = 'convites_3paginas_meta_v7';
-    const DB_NAME = 'ConvitesMediaDB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'media_store';
+    // =========================================================================
+    // COLE SUAS CREDENCIAIS DO SUPABASE AQUI (Settings -> API no painel Supabase)
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_BUCKET = 'convites-media';
+    const SUPABASE_TABLE = 'invites';
+
+    const CFG_KEY = 'convites_supabase_cfg_v1';
+    const META_STORAGE_KEY = 'convites_3paginas_meta_v8';
     const DEFAULT_INVITE_MSG = 'Você acaba de receber o convite especial de {nome}! Clique no link abaixo para abrir:';
 
-    let p1SrcCurrent = '';
-    let p1BlobUrl = '';
-    let p2SrcCurrent = '';
-    let p2BlobUrl = '';
-    let p2FileName = '';
-    let p3SrcCurrent = '';
-    let p3BlobUrl = '';
+    let supabaseClient = null;
+    let currentBucket = DEFAULT_SUPABASE_BUCKET;
+
+    let p1FilePending = null;
+    let p2FilePending = null;
+    let p3FilePending = null;
+
+    let p1BlobPreview = '';
+    let p2BlobPreview = '';
+    let p3BlobPreview = '';
 
     let hotspots = [
       { id: 'hs-1', label: 'Confirmação de Presença', type: 'whatsapp', value: '', x: 35, y: 50, size: 22 },
@@ -506,59 +576,57 @@
     let activeHotspotId = hotspots[0].id;
     let savedProjects = [];
     let currentProjectId = null;
-    let dbInstance = null;
 
-    function openMediaDB() {
-      return new Promise((resolve, reject) => {
-        if (dbInstance) return resolve(dbInstance);
-        if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
-        };
-        req.onsuccess = (e) => {
-          dbInstance = e.target.result;
-          resolve(dbInstance);
-        };
-        req.onerror = () => reject(req.error || new Error('Erro ao abrir IndexedDB'));
-      });
-    }
-
-    async function idbSet(key, value) {
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(value, key);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error || new Error('Falha ao salvar mídia'));
-      });
-    }
-
-    async function idbGet(key) {
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(key);
-        req.onsuccess = () => resolve(req.result ?? null);
-        req.onerror = () => reject(req.error || new Error('Falha ao ler mídia'));
-      });
-    }
-
-    async function idbDelete(key) {
+    function getSupabaseSettings() {
+      let saved = {};
       try {
-        const db = await openMediaDB();
-        return new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).delete(key);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        });
-      } catch (_) {
-        return false;
+        saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      } catch (_) {}
+      return {
+        url: (DEFAULT_SUPABASE_URL || saved.url || '').trim().replace(/\/+$/, ''),
+        key: (DEFAULT_SUPABASE_ANON_KEY || saved.key || '').trim(),
+        bucket: (DEFAULT_SUPABASE_BUCKET || saved.bucket || 'convites-media').trim()
+      };
+    }
+
+    function initSupabaseClient() {
+      const cfg = getSupabaseSettings();
+      currentBucket = cfg.bucket || 'convites-media';
+
+      const urlInput = document.getElementById('cfgSupabaseUrl');
+      const keyInput = document.getElementById('cfgSupabaseKey');
+      const bktInput = document.getElementById('cfgSupabaseBucket');
+      if (urlInput && !urlInput.value) urlInput.value = cfg.url;
+      if (keyInput && !keyInput.value) keyInput.value = cfg.key;
+      if (bktInput && !bktInput.value) bktInput.value = currentBucket;
+
+      if (cfg.url && cfg.key && window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+        setCloudBadge(true, `Supabase conectado (${currentBucket})`);
+      } else {
+        supabaseClient = null;
+        setCloudBadge(false, 'Configure URL e Chave do Supabase');
+        const details = document.getElementById('supabaseConfigPanel');
+        if (details) details.open = true;
       }
+    }
+
+    function setCloudBadge(ok, text) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = ok
+        ? 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-950/80 border border-emerald-700/60 text-emerald-300'
+        : 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-950/70 border border-amber-700/60 text-amber-200';
+    }
+
+    function updateSupabaseConfigFromInputs() {
+      const url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('cfgSupabaseKey').value.trim();
+      const bucket = document.getElementById('cfgSupabaseBucket').value.trim() || 'convites-media';
+      localStorage.setItem(CFG_KEY, JSON.stringify({ url, key, bucket }));
+      initSupabaseClient();
+      if (supabaseClient) refreshProjectsFromCloud();
     }
 
     function revokeIfBlob(url) {
@@ -567,42 +635,32 @@
       }
     }
 
-    function loadInitialProjectsMeta() {
-      const keys = [META_STORAGE_KEY, 'convites_3paginas_v6', 'convites_3paginas_v5'];
-      for (const k of keys) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
-          }
-        } catch (_) {}
-      }
+    function loadLocalProjectsCache() {
+      try {
+        const raw = localStorage.getItem(META_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
       return [];
     }
 
-    savedProjects = loadInitialProjectsMeta();
+    savedProjects = loadLocalProjectsCache();
 
-    function persistProjectsMeta() {
-      const lightweightList = savedProjects.map((p) => ({
-        id: p.id,
-        slug: p.slug,
-        name: p.name || 'Convite sem nome',
-        eventDate: p.eventDate || '',
-        theme: p.theme || '',
-        msg: p.msg || DEFAULT_INVITE_MSG,
-        p1Url: p.p1Url || '',
-        hasP1File: Boolean(p.hasP1File),
-        cta: p.cta || 'Clique aqui',
-        vUrl: p.vUrl || '',
-        vFileName: p.vFileName || '',
-        hasVFile: Boolean(p.hasVFile),
-        p3Url: p.p3Url || '',
-        hasP3File: Boolean(p.hasP3File),
-        hs: Array.isArray(p.hs) ? p.hs : []
-      }));
-      localStorage.setItem(META_STORAGE_KEY, JSON.stringify(lightweightList));
-      savedProjects = lightweightList;
+    function saveLocalProjectsCache() {
+      try {
+        localStorage.setItem(META_STORAGE_KEY, JSON.stringify(savedProjects));
+      } catch (_) {}
+    }
+
+    function sanitizeSlug(raw) {
+      return String(raw || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
     }
 
     function formatInviteMessage(rawMsg, clientName) {
@@ -618,28 +676,6 @@
         base = `${base.replace(/[.!]+$/, '')} — ${cleanName}!`;
       }
       return base;
-    }
-
-    function decodePayload(str) {
-      try {
-        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function sanitizeSlug(raw) {
-      return String(raw || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
     }
 
     function compressImageToBlob(file, maxWidth = 1280, quality = 0.85) {
@@ -667,8 +703,8 @@
           const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
           canvas.toBlob(
             (blob) => {
-              if (!blob) return reject(new Error('Falha ao comprimir imagem'));
-              resolve(blob);
+              if (!blob) return reject(new Error('Falha ao otimizar imagem'));
+              resolve(new File([blob], file.name, { type: mime }));
             },
             mime,
             mime === 'image/png' ? undefined : quality
@@ -678,113 +714,137 @@
       });
     }
 
+    async function uploadFileToSupabase(file, folderSlug, prefix) {
+      if (!supabaseClient) {
+        throw new Error('Configure a URL e a Chave Anon do Supabase antes de enviar arquivos.');
+      }
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${folderSlug}/${prefix}-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from(currentBucket)
+        .upload(path, file, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: file.type || 'application/octet-stream'
+        });
+      if (uploadError) throw uploadError;
+
+      const { data } = supabaseClient.storage.from(currentBucket).getPublicUrl(path);
+      if (!data || !data.publicUrl) {
+        throw new Error('Não foi possível obter a URL pública do arquivo no Supabase.');
+      }
+      return data.publicUrl;
+    }
+
     async function handleLocalImageUpload(event, target) {
-      const input = event.target;
-      const file = input.files && input.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        const blob = await compressImageToBlob(file);
-        const objUrl = URL.createObjectURL(blob);
+        const optimizedFile = await compressImageToBlob(file);
+        const objUrl = URL.createObjectURL(optimizedFile);
+        const slug = sanitizeSlug(document.getElementById('clientName').value) || 'geral';
+
         if (target === 'p1') {
-          revokeIfBlob(p1BlobUrl);
-          p1BlobUrl = objUrl;
-          p1SrcCurrent = objUrl;
-          document.getElementById('p1ImageUrl').value = '';
-          await idbSet('draft_p1_blob', blob);
+          revokeIfBlob(p1BlobPreview);
+          p1BlobPreview = objUrl;
+          p1FilePending = optimizedFile;
+          syncAll();
+          if (supabaseClient) {
+            setCloudBadge(true, 'Enviando capa para o Supabase...');
+            const publicUrl = await uploadFileToSupabase(optimizedFile, slug, 'capa');
+            document.getElementById('p1ImageUrl').value = publicUrl;
+            revokeIfBlob(p1BlobPreview);
+            p1BlobPreview = '';
+            p1FilePending = null;
+            setCloudBadge(true, `Supabase conectado (${currentBucket})`);
+            syncAll();
+          }
         } else {
-          revokeIfBlob(p3BlobUrl);
-          p3BlobUrl = objUrl;
-          p3SrcCurrent = objUrl;
-          document.getElementById('p3ImageUrl').value = '';
-          await idbSet('draft_p3_blob', blob);
+          revokeIfBlob(p3BlobPreview);
+          p3BlobPreview = objUrl;
+          p3FilePending = optimizedFile;
+          syncAll();
+          if (supabaseClient) {
+            setCloudBadge(true, 'Enviando arte da Pág. 3 para o Supabase...');
+            const publicUrl = await uploadFileToSupabase(optimizedFile, slug, 'arte-p3');
+            document.getElementById('p3ImageUrl').value = publicUrl;
+            revokeIfBlob(p3BlobPreview);
+            p3BlobPreview = '';
+            p3FilePending = null;
+            setCloudBadge(true, `Supabase conectado (${currentBucket})`);
+            syncAll();
+          }
         }
-        syncAll();
       } catch (err) {
         console.error(err);
-        alert('Não foi possível carregar essa imagem. Tente outro arquivo JPG ou PNG.');
+        setCloudBadge(false, 'Erro no upload para o Supabase');
+        alert(`Erro ao enviar imagem: ${err.message || err}`);
       }
     }
 
     async function handleLocalVideoUpload(event) {
-      const input = event.target;
-      const file = input.files && input.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        revokeIfBlob(p2BlobUrl);
-        p2BlobUrl = URL.createObjectURL(file);
-        p2SrcCurrent = p2BlobUrl;
-        p2FileName = file.name;
-        document.getElementById('p2VideoUrl').value = '';
-        await idbSet('draft_p2_blob', file);
-        await idbSet('draft_p2_name', file.name);
+        revokeIfBlob(p2BlobPreview);
+        p2BlobPreview = URL.createObjectURL(file);
+        p2FilePending = file;
         syncAll();
+
+        if (supabaseClient) {
+          const slug = sanitizeSlug(document.getElementById('clientName').value) || 'geral';
+          setCloudBadge(true, 'Enviando vídeo para o Supabase (aguarde)...');
+          const publicUrl = await uploadFileToSupabase(file, slug, 'video');
+          document.getElementById('p2VideoUrl').value = publicUrl;
+          revokeIfBlob(p2BlobPreview);
+          p2BlobPreview = '';
+          p2FilePending = null;
+          setCloudBadge(true, `Supabase conectado (${currentBucket})`);
+          syncAll();
+        }
       } catch (err) {
         console.error(err);
-        alert('Não foi possível carregar este vídeo. Tente outro arquivo (ex.: MP4) ou use uma URL direta.');
+        setCloudBadge(false, 'Erro no upload do vídeo');
+        alert(`Erro ao enviar vídeo: ${err.message || err}`);
       }
     }
 
     function handleUrlInput(target) {
       if (target === 'p1') {
-        const url = document.getElementById('p1ImageUrl').value.trim();
-        if (url) {
-          revokeIfBlob(p1BlobUrl);
-          p1BlobUrl = '';
-          p1SrcCurrent = url;
-          idbDelete('draft_p1_blob');
-        } else if (!p1BlobUrl) {
-          p1SrcCurrent = '';
-        }
+        revokeIfBlob(p1BlobPreview);
+        p1BlobPreview = '';
+        p1FilePending = null;
       } else if (target === 'p2') {
-        const url = document.getElementById('p2VideoUrl').value.trim();
-        if (url) {
-          revokeIfBlob(p2BlobUrl);
-          p2BlobUrl = '';
-          p2FileName = '';
-          p2SrcCurrent = url;
-          idbDelete('draft_p2_blob');
-          idbDelete('draft_p2_name');
-        } else if (!p2BlobUrl) {
-          p2SrcCurrent = '';
-        }
+        revokeIfBlob(p2BlobPreview);
+        p2BlobPreview = '';
+        p2FilePending = null;
       } else if (target === 'p3') {
-        const url = document.getElementById('p3ImageUrl').value.trim();
-        if (url) {
-          revokeIfBlob(p3BlobUrl);
-          p3BlobUrl = '';
-          p3SrcCurrent = url;
-          idbDelete('draft_p3_blob');
-        } else if (!p3BlobUrl) {
-          p3SrcCurrent = '';
-        }
+        revokeIfBlob(p3BlobPreview);
+        p3BlobPreview = '';
+        p3FilePending = null;
       }
       syncAll();
     }
 
     function clearMedia(target) {
       if (target === 'p1') {
-        revokeIfBlob(p1BlobUrl);
-        p1BlobUrl = '';
-        p1SrcCurrent = '';
+        revokeIfBlob(p1BlobPreview);
+        p1BlobPreview = '';
+        p1FilePending = null;
         document.getElementById('p1ImageUrl').value = '';
         document.getElementById('p1ImageFile').value = '';
-        idbDelete('draft_p1_blob');
       } else if (target === 'p2') {
-        revokeIfBlob(p2BlobUrl);
-        p2BlobUrl = '';
-        p2FileName = '';
-        p2SrcCurrent = '';
+        revokeIfBlob(p2BlobPreview);
+        p2BlobPreview = '';
+        p2FilePending = null;
         document.getElementById('p2VideoUrl').value = '';
         document.getElementById('p2VideoFile').value = '';
-        idbDelete('draft_p2_blob');
-        idbDelete('draft_p2_name');
       } else if (target === 'p3') {
-        revokeIfBlob(p3BlobUrl);
-        p3BlobUrl = '';
-        p3SrcCurrent = '';
+        revokeIfBlob(p3BlobPreview);
+        p3BlobPreview = '';
+        p3FilePending = null;
         document.getElementById('p3ImageUrl').value = '';
         document.getElementById('p3ImageFile').value = '';
-        idbDelete('draft_p3_blob');
       }
       syncAll();
     }
@@ -822,10 +882,10 @@
         d: eventDate,
         t: theme,
         msg,
-        p1: p1SrcCurrent || p1Url,
+        p1: p1BlobPreview || p1Url,
         cta: p1Cta,
-        v: p2SrcCurrent || p2Url,
-        p3: p3SrcCurrent || p3Url,
+        v: p2BlobPreview || p2Url,
+        p3: p3BlobPreview || p3Url,
         hs: hotspots.map((h) => ({
           l: h.label,
           tp: h.type,
@@ -860,37 +920,41 @@
       document.getElementById('shareUrlOutput').value = buildLinkPayload();
       document.getElementById('fullMessagePreview').value = buildFullMessageWithLink();
 
-      const p1Src = p1SrcCurrent || document.getElementById('p1ImageUrl').value.trim();
+      const p1Src = p1BlobPreview || document.getElementById('p1ImageUrl').value.trim();
       const p1Box = document.getElementById('p1PreviewThumb');
       if (p1Src) {
         document.getElementById('p1ThumbImg').src = p1Src;
-        document.getElementById('p1ThumbSource').textContent = p1BlobUrl ? 'Imagem local salva no navegador (IndexedDB)' : p1Src;
+        document.getElementById('p1ThumbSource').textContent = p1BlobPreview
+          ? 'Arquivo selecionado (aguardando envio ao Supabase)'
+          : p1Src;
         p1Box.classList.remove('hidden');
       } else {
         p1Box.classList.add('hidden');
       }
 
-      const p2Src = p2SrcCurrent || document.getElementById('p2VideoUrl').value.trim();
+      const p2Src = p2BlobPreview || document.getElementById('p2VideoUrl').value.trim();
       const p2Box = document.getElementById('p2PreviewBox');
       const vidPrev = document.getElementById('adminVideoPreview');
       if (p2Src) {
         vidPrev.src = p2Src;
-        document.getElementById('p2VideoNote').textContent = p2BlobUrl
-          ? `Vídeo local (${p2FileName || 'arquivo'}) salvo no IndexedDB para este navegador.`
-          : `Link do vídeo: ${p2Src}`;
+        document.getElementById('p2VideoNote').textContent = p2BlobPreview
+          ? 'Vídeo selecionado (aguardando envio ao Supabase)'
+          : `URL pública: ${p2Src}`;
         p2Box.classList.remove('hidden');
       } else {
         vidPrev.removeAttribute('src');
         p2Box.classList.add('hidden');
       }
 
-      const p3Src = p3SrcCurrent || document.getElementById('p3ImageUrl').value.trim();
+      const p3Src = p3BlobPreview || document.getElementById('p3ImageUrl').value.trim();
       const p3Box = document.getElementById('p3PreviewThumb');
       const stageImg = document.getElementById('editorStageImg');
       const placeholder = document.getElementById('editorStagePlaceholder');
       if (p3Src) {
         document.getElementById('p3ThumbImg').src = p3Src;
-        document.getElementById('p3ThumbSource').textContent = p3BlobUrl ? 'Arte local salva no navegador (IndexedDB)' : p3Src;
+        document.getElementById('p3ThumbSource').textContent = p3BlobPreview
+          ? 'Arquivo selecionado (aguardando envio ao Supabase)'
+          : p3Src;
         p3Box.classList.remove('hidden');
         stageImg.src = p3Src;
         stageImg.classList.remove('hidden');
@@ -1110,16 +1174,16 @@
 
     function resetFormBlank() {
       currentProjectId = null;
-      revokeIfBlob(p1BlobUrl);
-      revokeIfBlob(p2BlobUrl);
-      revokeIfBlob(p3BlobUrl);
-      p1BlobUrl = '';
-      p2BlobUrl = '';
-      p3BlobUrl = '';
-      p1SrcCurrent = '';
-      p2SrcCurrent = '';
-      p3SrcCurrent = '';
-      p2FileName = '';
+      revokeIfBlob(p1BlobPreview);
+      revokeIfBlob(p2BlobPreview);
+      revokeIfBlob(p3BlobPreview);
+      p1BlobPreview = '';
+      p2BlobPreview = '';
+      p3BlobPreview = '';
+      p1FilePending = null;
+      p2FilePending = null;
+      p3FilePending = null;
+
       document.getElementById('clientName').value = '';
       document.getElementById('eventDate').value = '';
       document.getElementById('clientTheme').value = '';
@@ -1135,93 +1199,139 @@
     }
 
     async function saveCurrentProject() {
+      if (!supabaseClient) {
+        alert('Configure a URL e a Chave Anon do Supabase primeiro para publicar o link.');
+        document.getElementById('supabaseConfigPanel').open = true;
+        return;
+      }
+
+      const clientName = document.getElementById('clientName').value.trim();
+      if (!clientName) {
+        alert('Preencha o Nome do Cliente / Evento antes de salvar.');
+        document.getElementById('clientName').focus();
+        return;
+      }
+
       const btn = document.getElementById('saveProjectBtn');
       const originalText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Salvando...';
+      btn.textContent = 'Publicando na nuvem...';
 
       try {
+        const safeSlug = sanitizeSlug(clientName) || 'convite-especial';
+
+        if (p1FilePending) {
+          const url1 = await uploadFileToSupabase(p1FilePending, safeSlug, 'capa');
+          document.getElementById('p1ImageUrl').value = url1;
+          revokeIfBlob(p1BlobPreview);
+          p1BlobPreview = '';
+          p1FilePending = null;
+        }
+
+        if (p2FilePending) {
+          const url2 = await uploadFileToSupabase(p2FilePending, safeSlug, 'video');
+          document.getElementById('p2VideoUrl').value = url2;
+          revokeIfBlob(p2BlobPreview);
+          p2BlobPreview = '';
+          p2FilePending = null;
+        }
+
+        if (p3FilePending) {
+          const url3 = await uploadFileToSupabase(p3FilePending, safeSlug, 'arte-p3');
+          document.getElementById('p3ImageUrl').value = url3;
+          revokeIfBlob(p3BlobPreview);
+          p3BlobPreview = '';
+          p3FilePending = null;
+        }
+
         const state = getCurrentState();
-        const safeSlug = getInviteSlug(state);
         const projId = currentProjectId || `proj-${Date.now()}`;
-        const p1Url = document.getElementById('p1ImageUrl').value.trim();
-        const vUrl = document.getElementById('p2VideoUrl').value.trim();
-        const p3Url = document.getElementById('p3ImageUrl').value.trim();
 
-        let hasP1File = false;
-        if (p1BlobUrl) {
-          const resp = await fetch(p1BlobUrl);
-          const blob = await resp.blob();
-          await idbSet(`${projId}_p1`, blob);
-          await idbSet(`slug_${safeSlug}_p1`, blob);
-          hasP1File = true;
-        } else if (!p1Url) {
-          await idbDelete(`${projId}_p1`);
-        }
-
-        let hasVFile = false;
-        if (p2BlobUrl) {
-          const resp = await fetch(p2BlobUrl);
-          const blob = await resp.blob();
-          await idbSet(`${projId}_p2`, blob);
-          await idbSet(`slug_${safeSlug}_p2`, blob);
-          hasVFile = true;
-        } else if (!vUrl) {
-          await idbDelete(`${projId}_p2`);
-        }
-
-        let hasP3File = false;
-        if (p3BlobUrl) {
-          const resp = await fetch(p3BlobUrl);
-          const blob = await resp.blob();
-          await idbSet(`${projId}_p3`, blob);
-          await idbSet(`slug_${safeSlug}_p3`, blob);
-          hasP3File = true;
-        } else if (!p3Url) {
-          await idbDelete(`${projId}_p3`);
-        }
-
-        const item = {
-          id: projId,
+        const payload = {
           slug: safeSlug,
-          name: state.n || 'Convite sem nome',
-          eventDate: state.d || '',
+          client_name: state.n,
+          event_date: state.d || null,
           theme: state.t || '',
-          msg: state.msg || DEFAULT_INVITE_MSG,
-          p1Url,
-          hasP1File,
-          cta: state.cta || 'Clique aqui',
-          vUrl,
-          vFileName: p2FileName,
-          hasVFile,
-          p3Url,
-          hasP3File,
-          hs: Array.isArray(state.hs) ? state.hs : []
+          invite_msg: state.msg || DEFAULT_INVITE_MSG,
+          p1_url: document.getElementById('p1ImageUrl').value.trim(),
+          p1_cta: state.cta || 'Clique aqui',
+          v_url: document.getElementById('p2VideoUrl').value.trim(),
+          p3_url: document.getElementById('p3ImageUrl').value.trim(),
+          hotspots: state.hs || [],
+          updated_at: new Date().toISOString()
         };
 
-        const idx = savedProjects.findIndex((p) => p.id === projId);
-        if (idx >= 0) savedProjects[idx] = item;
-        else savedProjects.unshift(item);
-        currentProjectId = projId;
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .upsert(payload, { onConflict: 'slug' })
+          .select()
+          .single();
 
-        persistProjectsMeta();
-        renderSavedProjects();
+        if (error) throw error;
+
+        currentProjectId = data ? data.id : projId;
+        await refreshProjectsFromCloud();
         syncAll();
-        alert('Projeto, imagens e vídeos salvos com sucesso!');
+        alert('Convite, imagens e vídeo publicados no Supabase com sucesso! O link já funciona em qualquer celular.');
       } catch (err) {
-        console.error('Erro ao salvar projeto:', err);
-        alert('Não foi possível salvar todas as mídias. Verifique o espaço disponível no dispositivo.');
+        console.error('Erro ao publicar no Supabase:', err);
+        alert(`Erro ao salvar no Supabase: ${err.message || err}`);
       } finally {
         btn.disabled = false;
         btn.textContent = originalText;
       }
     }
 
-    async function loadSavedProject(id) {
-      const proj = savedProjects.find((p) => p.id === id);
+    async function refreshProjectsFromCloud() {
+      if (!supabaseClient) {
+        renderSavedProjects();
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('*')
+          .order('updated_at', { ascending: false });
+
+        if (error) throw error;
+
+        savedProjects = (data || []).map((row) => ({
+          id: row.id,
+          slug: row.slug,
+          name: row.client_name || 'Convite sem nome',
+          eventDate: row.event_date || '',
+          theme: row.theme || '',
+          msg: row.invite_msg || DEFAULT_INVITE_MSG,
+          p1Url: row.p1_url || '',
+          cta: row.p1_cta || 'Clique aqui',
+          vUrl: row.v_url || '',
+          p3Url: row.p3_url || '',
+          hs: Array.isArray(row.hotspots) ? row.hotspots : []
+        }));
+
+        saveLocalProjectsCache();
+        renderSavedProjects();
+      } catch (err) {
+        console.error('Erro ao listar convites do Supabase:', err);
+        renderSavedProjects();
+      }
+    }
+
+    function loadSavedProject(id) {
+      const proj = savedProjects.find((p) => String(p.id) === String(id));
       if (!proj) return;
 
       currentProjectId = proj.id;
+      revokeIfBlob(p1BlobPreview);
+      revokeIfBlob(p2BlobPreview);
+      revokeIfBlob(p3BlobPreview);
+      p1BlobPreview = '';
+      p2BlobPreview = '';
+      p3BlobPreview = '';
+      p1FilePending = null;
+      p2FilePending = null;
+      p3FilePending = null;
+
       document.getElementById('clientName').value = proj.name || '';
       document.getElementById('eventDate').value = proj.eventDate || '';
       document.getElementById('clientTheme').value = proj.theme || '';
@@ -1230,43 +1340,6 @@
       document.getElementById('p1CtaText').value = proj.cta || 'Clique aqui';
       document.getElementById('p2VideoUrl').value = proj.vUrl || '';
       document.getElementById('p3ImageUrl').value = proj.p3Url || '';
-      p2FileName = proj.vFileName || '';
-
-      revokeIfBlob(p1BlobUrl);
-      revokeIfBlob(p2BlobUrl);
-      revokeIfBlob(p3BlobUrl);
-      p1BlobUrl = '';
-      p2BlobUrl = '';
-      p3BlobUrl = '';
-      p1SrcCurrent = proj.p1Url || '';
-      p2SrcCurrent = proj.vUrl || '';
-      p3SrcCurrent = proj.p3Url || '';
-
-      try {
-        if (proj.hasP1File) {
-          const b1 = await idbGet(`${proj.id}_p1`);
-          if (b1) {
-            p1BlobUrl = URL.createObjectURL(b1);
-            p1SrcCurrent = p1BlobUrl;
-          }
-        }
-        if (proj.hasVFile) {
-          const b2 = await idbGet(`${proj.id}_p2`);
-          if (b2) {
-            p2BlobUrl = URL.createObjectURL(b2);
-            p2SrcCurrent = p2BlobUrl;
-          }
-        }
-        if (proj.hasP3File) {
-          const b3 = await idbGet(`${proj.id}_p3`);
-          if (b3) {
-            p3BlobUrl = URL.createObjectURL(b3);
-            p3SrcCurrent = p3BlobUrl;
-          }
-        }
-      } catch (err) {
-        console.error('Erro ao recuperar mídias:', err);
-      }
 
       if (Array.isArray(proj.hs)) {
         hotspots = proj.hs.map((h, idx) => ({
@@ -1286,21 +1359,22 @@
     }
 
     async function deleteSavedProject(id) {
-      const target = savedProjects.find((p) => p.id === id);
-      if (target) {
-        await idbDelete(`${target.id}_p1`);
-        await idbDelete(`${target.id}_p2`);
-        await idbDelete(`${target.id}_p3`);
-        if (target.slug) {
-          await idbDelete(`slug_${target.slug}_p1`);
-          await idbDelete(`slug_${target.slug}_p2`);
-          await idbDelete(`slug_${target.slug}_p3`);
+      const target = savedProjects.find((p) => String(p.id) === String(id));
+      if (!target) return;
+      if (!confirm(`Excluir o convite "${target.name}"?`)) return;
+
+      try {
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().eq('slug', target.slug);
+          if (error) throw error;
         }
+        savedProjects = savedProjects.filter((p) => String(p.id) !== String(id));
+        if (String(currentProjectId) === String(id)) currentProjectId = null;
+        saveLocalProjectsCache();
+        renderSavedProjects();
+      } catch (err) {
+        alert(`Erro ao excluir: ${err.message || err}`);
       }
-      savedProjects = savedProjects.filter((p) => p.id !== id);
-      if (currentProjectId === id) currentProjectId = null;
-      persistProjectsMeta();
-      renderSavedProjects();
     }
 
     function renderSavedProjects() {
@@ -1344,23 +1418,23 @@
         alert('Não há convites expirados (após 23:59 do dia do evento) para excluir.');
         return;
       }
-      if (!confirm(`Excluir ${expiredList.length} convite(s) que já passaram das 23:59 do dia do evento?`)) return;
-      for (const p of expiredList) {
-        await idbDelete(`${p.id}_p1`);
-        await idbDelete(`${p.id}_p2`);
-        await idbDelete(`${p.id}_p3`);
-        if (p.slug) {
-          await idbDelete(`slug_${p.slug}_p1`);
-          await idbDelete(`slug_${p.slug}_p2`);
-          await idbDelete(`slug_${p.slug}_p3`);
+      if (!confirm(`Excluir ${expiredList.length} convite(s) expirado(s)?`)) return;
+      try {
+        if (supabaseClient) {
+          const slugs = expiredList.map((p) => p.slug);
+          const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().in('slug', slugs);
+          if (error) throw error;
         }
+        savedProjects = savedProjects.filter((p) => !isEventExpired(p.eventDate));
+        saveLocalProjectsCache();
+        renderSavedProjects();
+      } catch (err) {
+        alert(`Erro ao excluir expirados: ${err.message || err}`);
       }
-      savedProjects = savedProjects.filter((p) => !isEventExpired(p.eventDate));
-      persistProjectsMeta();
-      renderSavedProjects();
     }
 
     function showGuestExpiredScreen(state) {
+      document.getElementById('guestLoadingScreen').classList.add('hidden');
       document.getElementById('guestPage1').classList.add('hidden');
       document.getElementById('guestPage2').classList.add('hidden');
       document.getElementById('guestPage3').classList.add('hidden');
@@ -1379,6 +1453,7 @@
     function renderGuestInvite(state) {
       document.getElementById('adminPanel').classList.add('hidden');
       document.getElementById('guestView').classList.remove('hidden');
+      document.getElementById('guestLoadingScreen').classList.add('hidden');
       updateGuestMetaTitle(state.n, new URLSearchParams(window.location.search).get('convite') || '');
 
       if (isEventExpired(state.d)) {
@@ -1487,41 +1562,12 @@
       }
     }
 
-    function blobToDataUrl(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Falha ao converter mídia para .html'));
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function downloadStandaloneHtml() {
+    function downloadStandaloneHtml() {
       const state = getCurrentState();
       const fileName = `${sanitizeSlug(state.n) || 'convite'}.html`;
-
-      let p1Final = (state.p1 && !state.p1.startsWith('blob:')) ? state.p1 : '';
-      let p3Final = (state.p3 && !state.p3.startsWith('blob:')) ? state.p3 : '';
-      let vFinal = (state.v && !state.v.startsWith('blob:')) ? state.v : '';
-
-      try {
-        if (state.p1 && state.p1.startsWith('blob:')) {
-          const b1 = await (await fetch(state.p1)).blob();
-          p1Final = await blobToDataUrl(b1);
-        }
-        if (state.p3 && state.p3.startsWith('blob:')) {
-          const b3 = await (await fetch(state.p3)).blob();
-          p3Final = await blobToDataUrl(b3);
-        }
-        if (state.v && state.v.startsWith('blob:')) {
-          const bv = await (await fetch(state.v)).blob();
-          if (bv.size <= 25 * 1024 * 1024) {
-            vFinal = await blobToDataUrl(bv);
-          }
-        }
-      } catch (err) {
-        console.warn('Não foi possível embutir alguma mídia blob no HTML:', err);
-      }
+      const p1Final = document.getElementById('p1ImageUrl').value.trim();
+      const p3Final = document.getElementById('p3ImageUrl').value.trim();
+      const vFinal = document.getElementById('p2VideoUrl').value.trim();
 
       const serialized = JSON.stringify({
         ...state,
@@ -1560,7 +1606,7 @@
 
     <section id="gp2" class="hidden relative w-full min-h-screen sm:min-h-[760px] bg-black flex flex-col justify-between">
       <div class="flex-1 flex items-center justify-center bg-black">
-        ${vFinal ? `<video id="gvid" src="${escapeHtml(vFinal)}" controls playsinline class="w-full max-h-[82vh] object-contain bg-black"></video>` : '<p class="text-sm text-slate-400 p-6 text-center">Vídeo não disponível offline. Use uma URL pública (MP4) para reproduzir em outros aparelhos.</p>'}
+        ${vFinal ? `<video id="gvid" src="${escapeHtml(vFinal)}" controls playsinline class="w-full max-h-[82vh] object-contain bg-black"></video>` : '<p class="text-sm text-slate-400 p-6 text-center">Vídeo não vinculado.</p>'}
       </div>
       <div class="p-4 bg-slate-950 border-t border-white/10 flex items-center justify-between gap-3">
         <button type="button" onclick="showPage(1)" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">← Voltar</button>
@@ -1656,91 +1702,71 @@
     }
 
     (async function init() {
+      initSupabaseClient();
+
       const params = new URLSearchParams(window.location.search);
       const slugParam = params.get('convite');
-      const token = params.get('c');
-
-      if (slugParam || token) {
-        document.getElementById('adminPanel').classList.add('hidden');
-        document.getElementById('guestView').classList.remove('hidden');
-        updateGuestMetaTitle('', slugParam);
-      }
 
       if (slugParam) {
         const cleanSlug = sanitizeSlug(slugParam);
-        const matched = savedProjects.find((p) => (p.slug || sanitizeSlug(p.name)) === cleanSlug);
-        if (matched) {
-          let p1 = matched.p1Url || '';
-          let v = matched.vUrl || '';
-          let p3 = matched.p3Url || '';
-          try {
-            if (matched.hasP1File) {
-              const b1 = (await idbGet(`${matched.id}_p1`)) || (await idbGet(`slug_${cleanSlug}_p1`));
-              if (b1) p1 = URL.createObjectURL(b1);
-            }
-            if (matched.hasVFile) {
-              const b2 = (await idbGet(`${matched.id}_p2`)) || (await idbGet(`slug_${cleanSlug}_p2`));
-              if (b2) v = URL.createObjectURL(b2);
-            }
-            if (matched.hasP3File) {
-              const b3 = (await idbGet(`${matched.id}_p3`)) || (await idbGet(`slug_${cleanSlug}_p3`));
-              if (b3) p3 = URL.createObjectURL(b3);
-            }
-          } catch (_) {}
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('guestView').classList.remove('hidden');
+        document.getElementById('guestPage1').classList.add('hidden');
+        document.getElementById('guestLoadingScreen').classList.remove('hidden');
+        updateGuestMetaTitle('', cleanSlug);
 
-          updateGuestMetaTitle(matched.name, slugParam);
-          renderGuestInvite({
-            n: matched.name,
-            d: matched.eventDate || '',
-            t: matched.theme,
-            msg: matched.msg,
-            p1,
-            cta: matched.cta || 'Clique aqui',
-            v,
-            p3,
-            hs: matched.hs || []
-          });
-          return;
+        try {
+          if (supabaseClient) {
+            const { data, error } = await supabaseClient
+              .from(SUPABASE_TABLE)
+              .select('*')
+              .eq('slug', cleanSlug)
+              .maybeSingle();
+
+            if (!error && data) {
+              renderGuestInvite({
+                n: data.client_name || '',
+                d: data.event_date || '',
+                t: data.theme || '',
+                msg: data.invite_msg || '',
+                p1: data.p1_url || '',
+                cta: data.p1_cta || 'Clique aqui',
+                v: data.v_url || '',
+                p3: data.p3_url || '',
+                hs: Array.isArray(data.hotspots) ? data.hotspots : []
+              });
+              return;
+            }
+          }
+
+          const cached = savedProjects.find((p) => sanitizeSlug(p.slug || p.name) === cleanSlug);
+          if (cached) {
+            renderGuestInvite({
+              n: cached.name,
+              d: cached.eventDate || '',
+              t: cached.theme,
+              msg: cached.msg,
+              p1: cached.p1Url || '',
+              cta: cached.cta || 'Clique aqui',
+              v: cached.vUrl || '',
+              p3: cached.p3Url || '',
+              hs: cached.hs || []
+            });
+            return;
+          }
+        } catch (err) {
+          console.error('Erro ao buscar convite:', err);
         }
-      }
 
-      if (token) {
-        const payload = decodePayload(token);
-        if (payload) {
-          updateGuestMetaTitle(payload.n, '');
-          renderGuestInvite(payload);
-          return;
-        }
-      }
-
-      if (slugParam || token) {
-        document.getElementById('p1FallbackTitle').textContent = slugParam
-          ? `Convite — ${slugParam.replace(/-/g, ' ')}`
-          : 'Convite Especial';
+        document.getElementById('guestLoadingScreen').classList.add('hidden');
+        document.getElementById('guestPage1').classList.remove('hidden');
+        document.getElementById('p1FallbackTitle').textContent = `Convite — ${cleanSlug.replace(/-/g, ' ')}`;
+        document.getElementById('p1FallbackSub').textContent = 'Convite não encontrado ou ainda não publicado.';
         document.getElementById('p1FallbackBg').classList.remove('hidden');
         return;
       }
 
-      try {
-        const d1 = await idbGet('draft_p1_blob');
-        if (d1) {
-          p1BlobUrl = URL.createObjectURL(d1);
-          p1SrcCurrent = p1BlobUrl;
-        }
-        const d2 = await idbGet('draft_p2_blob');
-        if (d2) {
-          p2BlobUrl = URL.createObjectURL(d2);
-          p2SrcCurrent = p2BlobUrl;
-          p2FileName = (await idbGet('draft_p2_name')) || 'vídeo salvo';
-        }
-        const d3 = await idbGet('draft_p3_blob');
-        if (d3) {
-          p3BlobUrl = URL.createObjectURL(d3);
-          p3SrcCurrent = p3BlobUrl;
-        }
-      } catch (_) {}
-
-      renderSavedProjects();
+      await refreshProjectsFromCloud();
       syncAll();
     })();
   </script>
