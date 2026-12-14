@@ -1361,13 +1361,25 @@
     async function deleteSavedProject(id) {
       const target = savedProjects.find((p) => String(p.id) === String(id));
       if (!target) return;
-      if (!confirm(`Excluir o convite "${target.name}"?`)) return;
+      const projectLabel = target.name || 'Convite sem nome';
+      if (!confirm(`Excluir o convite "${projectLabel}"?`)) return;
 
       try {
         if (supabaseClient) {
-          const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().eq('slug', target.slug);
+          let query = supabaseClient.from(SUPABASE_TABLE).delete();
+          if (target.slug) {
+            query = query.eq('slug', target.slug);
+          } else {
+            query = query.eq('id', target.id);
+          }
+
+          const { data, error } = await query.select();
           if (error) throw error;
+          if (!data || data.length === 0) {
+            throw new Error('Nenhum registro foi removido no Supabase (verifique o identificador ou as políticas RLS de DELETE).');
+          }
         }
+
         savedProjects = savedProjects.filter((p) => String(p.id) !== String(id));
         if (String(currentProjectId) === String(id)) currentProjectId = null;
         saveLocalProjectsCache();
@@ -1377,41 +1389,6 @@
       }
     }
 
-    function renderSavedProjects() {
-      const container = document.getElementById('savedProjectsList');
-      container.innerHTML = '';
-      if (savedProjects.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum projeto salvo ainda.</p>';
-        return;
-      }
-      savedProjects.forEach((p) => {
-        const expired = isEventExpired(p.eventDate);
-        const dateLabel = formatDateBr(p.eventDate);
-        const statusBadge = expired
-          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-950 border border-rose-700/60 text-rose-300 text-[10px] font-semibold">Passou das 23:59 — pode excluir</span>'
-          : (dateLabel ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-[10px] font-semibold">Válido até 23:59 de ${escapeHtml(dateLabel)}</span>` : '<span class="ml-1.5 text-[10px] text-slate-500">Sem data limite</span>');
-
-        const row = document.createElement('div');
-        row.className = `rounded-xl border p-3 flex items-center justify-between gap-2 ${
-          expired ? 'border-rose-800/70 bg-rose-950/20' : 'border-slate-800 bg-slate-950/70'
-        }`;
-        row.innerHTML = `
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center">
-              <p class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</p>
-              ${statusBadge}
-            </div>
-            <p class="text-[11px] text-slate-400 truncate">${escapeHtml(p.theme || 'Sem tema')}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="loadSavedProject('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Abrir</button>
-            <button type="button" onclick="deleteSavedProject('${p.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 text-rose-200">✕</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
     async function purgeExpiredProjects() {
       const expiredList = savedProjects.filter((p) => isEventExpired(p.eventDate));
       if (expiredList.length === 0) {
@@ -1419,13 +1396,34 @@
         return;
       }
       if (!confirm(`Excluir ${expiredList.length} convite(s) expirado(s)?`)) return;
+
       try {
         if (supabaseClient) {
-          const slugs = expiredList.map((p) => p.slug);
-          const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().in('slug', slugs);
-          if (error) throw error;
+          const slugs = expiredList.map((p) => p.slug).filter(Boolean);
+          const idsWithoutSlug = expiredList.filter((p) => !p.slug).map((p) => p.id).filter(Boolean);
+
+          if (slugs.length > 0) {
+            const { error } = await supabaseClient
+              .from(SUPABASE_TABLE)
+              .delete()
+              .in('slug', slugs);
+            if (error) throw error;
+          }
+
+          if (idsWithoutSlug.length > 0) {
+            const { error } = await supabaseClient
+              .from(SUPABASE_TABLE)
+              .delete()
+              .in('id', idsWithoutSlug);
+            if (error) throw error;
+          }
         }
-        savedProjects = savedProjects.filter((p) => !isEventExpired(p.eventDate));
+
+        const expiredIds = new Set(expiredList.map((p) => String(p.id)));
+        savedProjects = savedProjects.filter((p) => !expiredIds.has(String(p.id)));
+        if (currentProjectId && expiredIds.has(String(currentProjectId))) {
+          currentProjectId = null;
+        }
         saveLocalProjectsCache();
         renderSavedProjects();
       } catch (err) {
