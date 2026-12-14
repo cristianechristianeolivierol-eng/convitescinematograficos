@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Convites Digitais</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- Barra superior de navegação e testes -->
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">Convites Digitais — Painel</h1>
+        <p class="text-xs text-slate-400">Validação de links (slugs), resolução de vídeo e prévia de convites</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="navigateDirectRouteForSelected()"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1"
+        >
+          <span>Abrir Link Direto</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="simulateMissingInviteRoute()"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition flex items-center gap-1"
+        >
+          <span>Testar Link Inválido</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="resetRouteView()"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
+        >
+          Voltar ao Painel
+        </button>
+      </div>
+    </header>
+
+    <!-- Visualização de erro de link inválido -->
+    <section id="invalidRouteBanner" class="hidden bg-rose-950/60 border border-rose-700/60 rounded-2xl p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-rose-300">Link inválido ou convite não encontrado</h2>
+        <button type="button" onclick="hideInvalidBanner()" class="text-xs text-rose-200 underline">Fechar</button>
+      </div>
+      <p id="invalidRouteMessage" class="text-xs text-rose-200/90"></p>
+    </section>
+
+    <!-- Tela de convite / vídeo -->
+    <section id="videoScreen" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span id="videoThemeBadge" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700/50 mb-1"></span>
+          <h2 id="videoScreenTitle" class="text-lg font-bold text-white">Vídeo do Convite</h2>
+          <p id="videoQualityMetaText" class="text-xs text-slate-400"></p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="videoQualityBadge" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-800 text-emerald-300 border border-slate-700">
+            Qualidade: 1080p
+          </span>
+          <button
+            type="button"
+            onclick="skipVideoPreview()"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+          >
+            Pular Vídeo
+          </button>
+        </div>
+      </div>
+
+      <!-- Seletor rápido de resolução -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+        <span class="text-xs font-medium text-slate-300">Qualidade de Vídeo:</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btnQuality720p"
+            onclick="setVideoQuality('720p')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition"
+          >
+            720p (HD)
+          </button>
+          <button
+            type="button"
+            id="btnQuality1080p"
+            onclick="setVideoQuality('1080p')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition"
+          >
+            1080p (Full HD)
+          </button>
+        </div>
+      </div>
+
+      <!-- Área do player / prévia animada -->
+      <div id="videoContainer" class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <video id="inviteVideoPlayer" controls class="w-full max-h-[380px] bg-black hidden"></video>
+        <div id="animatedVideoFallback" class="p-8 text-center space-y-3 bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-900">
+          <div id="fallbackIcon" class="text-4xl">🎬</div>
+          <p id="fallbackTitle" class="text-base font-bold text-white"></p>
+          <p id="fallbackDetails" class="text-xs text-slate-300 max-w-xl mx-auto"></p>
+          <p class="text-[11px] text-slate-400">
+            Prévia animada ativa. Informe um link direto de MP4 do Supabase Storage para reproduzir o arquivo de vídeo.
+          </p>
+        </div>
+      </div>
+
+      <!-- Detalhes do convite selecionado -->
+      <div id="inviteDetailsCard" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+        <div>
+          <span class="text-slate-400 block">Slug / Link Direto</span>
+          <span id="detailSlug" class="font-mono text-slate-100"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Data e Horário</span>
+          <span id="detailDateTime" class="text-slate-100"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Status / WhatsApp / PIX</span>
+          <span id="detailExtra" class="text-slate-100"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulário de criação / edição e lista -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-base font-bold text-white">Configurar Convite</h2>
+
+        <form id="inviteForm" onsubmit="handleSaveInvite(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inviteName" class="block text-xs font-medium text-slate-300 mb-1">
+                Nome do Aniversário *
+              </label>
+              <input
+                id="inviteName"
+                type="text"
+                required
+                placeholder="Ex.: Lucas Gabriel"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="inviteSlug" class="block text-xs font-medium text-slate-300 mb-1">
+                Identificador / Sufixo do Link (URL Direta) *
+              </label>
+              <input
+                id="inviteSlug"
+                type="text"
+                required
+                placeholder="lucas-gabriel"
+                oninput="updateSlugPreview()"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-indigo-500"
+              />
+              <p class="text-[11px] text-slate-400 mt-1">
+                Ajuste livremente o sufixo (ex.: <span class="font-mono text-slate-300">lucas</span> ou <span class="font-mono text-slate-300">lucas-vila-neva</span>).
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inviteDate" class="block text-xs font-medium text-slate-300 mb-1">
+                Data *
+              </label>
+              <input
+                id="inviteDate"
+                type="date"
+                required
+                value="2026-08-15"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="inviteTime" class="block text-xs font-medium text-slate-300 mb-1">
+                Horário *
+              </label>
+              <input
+                id="inviteTime"
+                type="time"
+                required
+                value="16:00"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inviteTheme" class="block text-xs font-medium text-slate-300 mb-1">
+                Tema / Estilo Visual
+              </label>
+              <select
+                id="inviteTheme"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+              >
+                <option value="Aventura Espacial">🚀 Aventura Espacial</option>
+                <option value="Jardim Encantado">🌸 Jardim Encantado</option>
+                <option value="Buffet e Picadeiro">🎪 Buffet e Picadeiro</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="inviteQuality" class="block text-xs font-medium text-slate-300 mb-1">
+                Qualidade do Vídeo
+              </label>
+              <select
+                id="inviteQuality"
+                onchange="setVideoQuality(this.value)"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+              >
+                <option value="720p">720p (HD)</option>
+                <option value="1080p" selected>1080p (Full HD)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="inviteVideoUrl" class="block text-xs font-medium text-slate-300 mb-1">
+              URL do Vídeo (ex.: Supabase Storage)
+            </label>
+            <input
+              id="inviteVideoUrl"
+              type="url"
+              placeholder="https://seu-projeto.supabase.co/storage/v1/object/public/..."
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+            />
+            <p class="text-[11px] text-slate-400 mt-1">
+              Cole aqui o link direto do arquivo MP4 no Supabase Storage. Se deixar vazio, o protótipo usa uma prévia animada dos anos 45.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inviteWhatsapp" class="block text-xs font-medium text-slate-300 mb-1">
+                WhatsApp
+              </label>
+              <input
+                id="inviteWhatsapp"
+                type="text"
+                placeholder="5531999990000"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="invitePix" class="block text-xs font-medium text-slate-300 mb-1">
+                Chave PIX
+              </label>
+              <input
+                id="invitePix"
+                type="text"
+                placeholder="pix@exemplo.com.br"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span id="slugPreviewText" class="text-xs font-mono text-indigo-300"></span>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition"
+            >
+              Salvar Convite
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Lista de convites salvos -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-base font-bold text-white">Convites Cadastrados</h2>
+        <div id="invitesList" class="space-y-3"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function getDefaultInvites() {
+      return [
+        {
+          id: 'inv-lucas',
+          name: 'Lucas Gabriel',
+          slug: 'lucas',
+          date: '2026-08-22',
+          time: '15:30',
+          theme: 'Aventura Espacial',
+          videoUrl: '',
+          videoQuality: '1080p',
+          whatsapp: '5531999991111',
+          mapsUrl: 'https://maps.google.com/?q=Salao+Estrela+Cadente',
+          pixKey: 'pix.lucas@conexoesmagicas.com.br',
+          status: 'active'
+        },
+        {
+          id: 'inv-sofia',
+          name: 'Sofia Helena',
+          slug: 'sofia-720p',
+          date: '2026-09-05',
+          time: '16:00',
+          theme: 'Jardim Encantado',
+          videoUrl: '',
+          videoQuality: '720p',
+          whatsapp: '5531999992222',
+          mapsUrl: 'https://maps.google.com/?q=Espaco+Jardim+das+Flores',
+          pixKey: '31999992222',
+          status: 'active'
+        },
+        {
+          id: 'inv-encerrado',
+          name: 'Theo Valentin',
+          slug: 'theo-encerrado',
+          date: '2026-10-05',
+          time: '14:00',
+          theme: 'Buffet e Picadeiro',
+          videoUrl: '',
+          videoQuality: '1080p',
+          whatsapp: '5531999993333',
+          mapsUrl: 'https://maps.google.com/?q=Buffet+Picadeiro+Real',
+          pixKey: '123.456.789-00',
+          status: 'deleted'
+        }
+      ];
+    }
+
+    let invites = getDefaultInvites();
+    let selectedInviteId = invites[0].id;
+
+    function getThemeVisual(theme) {
+      if (theme === 'Jardim Encantado') return { emoji: '🌸', label: 'Jardim Encantado' };
+      if (theme === 'Buffet e Picadeiro') return { emoji: '🎪', label: 'Buffet e Picadeiro' };
+      return { emoji: '🚀', label: 'Aventura Espacial' };
+    }
+
+    function sanitizeSlug(raw) {
+      return String(raw || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function updateSlugPreview() {
+      const slugInput = document.getElementById('inviteSlug');
+      const cleaned = sanitizeSlug(slugInput.value) || 'seu-convite';
+      document.getElementById('slugPreviewText').textContent = `Rota: ?convite=${cleaned}`;
+    }
+
+    function setVideoQuality(quality) {
+      const normalized = quality === '720p' ? '720p' : '1080p';
+      const invite = invites.find((item) => item.id === selectedInviteId);
+      if (invite) {
+        invite.videoQuality = normalized;
+      }
+
+      const selectEl = document.getElementById('inviteQuality');
+      if (selectEl) selectEl.value = normalized;
+
+      const qualityLabel = normalized === '1080p' ? '1080p (Full HD)' : '720p (HD)';
+      document.getElementById('videoQualityBadge').textContent = `Qualidade: ${qualityLabel}`;
+
+      const btn720 = document.getElementById('btnQuality720p');
+      const btn1080 = document.getElementById('btnQuality1080p');
+
+      btn720.className =
+        normalized === '720p'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border bg-indigo-600 border-indigo-500 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800 transition';
+
+      btn1080.className =
+        normalized === '1080p'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border bg-indigo-600 border-indigo-500 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800 transition';
+
+      renderVideoScreen();
+      renderInvitesList();
+    }
+
+    function renderVideoScreen() {
+      const invite = invites.find((item) => item.id === selectedInviteId) || invites[0];
+      if (!invite) return;
+
+      const themeVisual = getThemeVisual(invite.theme);
+      const quality = invite.videoQuality === '720p' ? '720p' : '1080p';
+
+      document.getElementById('videoScreenTitle').textContent = `${themeVisual.emoji} Convite de ${invite.name}`;
+      document.getElementById('videoThemeBadge').textContent = `${themeVisual.emoji} ${themeVisual.label}`;
+      document.getElementById('videoQualityMetaText').textContent =
+        `Resolução selecionada: ${quality} • Slug: ${invite.slug}`;
+
+      const videoPlayer = document.getElementById('inviteVideoPlayer');
+      const fallbackBox = document.getElementById('animatedVideoFallback');
+
+      if (invite.videoUrl && invite.videoUrl.trim() !== '') {
+        videoPlayer.src = invite.videoUrl.trim();
+        videoPlayer.classList.remove('hidden');
+        fallbackBox.classList.add('hidden');
+      } else {
+        videoPlayer.pause();
+        videoPlayer.removeAttribute('src');
+        videoPlayer.classList.add('hidden');
+        fallbackBox.classList.remove('hidden');
+        document.getElementById('fallbackIcon').textContent = themeVisual.emoji;
+        document.getElementById('fallbackTitle').textContent =
+          `${invite.name} — ${themeVisual.label} (${quality})`;
+        document.getElementById('fallbackDetails').textContent =
+          `Data: ${invite.date} às ${invite.time} • Link direto: ?convite=${invite.slug}`;
+      }
+
+      document.getElementById('detailSlug').textContent = `?convite=${invite.slug}`;
+      document.getElementById('detailDateTime').textContent = `${invite.date} às ${invite.time}`;
+      document.getElementById('detailExtra').textContent =
+        `Status: ${invite.status} • WhatsApp: ${invite.whatsapp || '-'} • PIX: ${invite.pixKey || '-'}`;
+    }
+
+    function renderInvitesList() {
+      const listEl = document.getElementById('invitesList');
+      listEl.innerHTML = '';
+
+      invites.forEach((invite) => {
+        const isSelected = invite.id === selectedInviteId;
+        const themeVisual = getThemeVisual(invite.theme);
+        const card = document.createElement('div');
+        card.className =
+          `rounded-xl border p-3.5 transition ${
+            isSelected
+              ? 'bg-indigo-950/40 border-indigo-500'
+              : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+          }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-white">${themeVisual.emoji} ${invite.name}</p>
+              <p class="text-xs font-mono text-indigo-300">?convite=${invite.slug}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">
+                ${invite.date} às ${invite.time} • <span class="text-emerald-300">${invite.videoQuality}</span> • ${invite.status}
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="selectInvite('${invite.id}')"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100"
+            >
+              Selecionar
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function selectInvite(id) {
+      selectedInviteId = id;
+      const invite = invites.find((item) => item.id === id);
+      if (invite) {
+        document.getElementById('inviteName').value = invite.name;
+        document.getElementById('inviteSlug').value = invite.slug;
+        document.getElementById('inviteDate').value = invite.date;
+        document.getElementById('inviteTime').value = invite.time;
+        document.getElementById('inviteTheme').value = invite.theme;
+        document.getElementById('inviteVideoUrl').value = invite.videoUrl || '';
+        document.getElementById('inviteWhatsapp').value = invite.whatsapp || '';
+        document.getElementById('invitePix').value = invite.pixKey || '';
+        setVideoQuality(invite.videoQuality || '1080p');
+      }
+      hideInvalidBanner();
+      renderVideoScreen();
+      renderInvitesList();
+      updateSlugPreview();
+    }
+
+    function handleSaveInvite(event) {
+      event.preventDefault();
+      const name = document.getElementById('inviteName').value.trim();
+      const slug = sanitizeSlug(document.getElementById('inviteSlug').value) || 'convite-novo';
+      const date = document.getElementById('inviteDate').value;
+      const time = document.getElementById('inviteTime').value;
+      const theme = document.getElementById('inviteTheme').value;
+      const videoQuality = document.getElementById('inviteQuality').value;
+      const videoUrl = document.getElementById('inviteVideoUrl').value.trim();
+      const whatsapp = document.getElementById('inviteWhatsapp').value.trim();
+      const pixKey = document.getElementById('invitePix').value.trim();
+
+      const existing = invites.find((item) => item.id === selectedInviteId);
+      if (existing) {
+        existing.name = name;
+        existing.slug = slug;
+        existing.date = date;
+        existing.time = time;
+        existing.theme = theme;
+        existing.videoQuality = videoQuality;
+        existing.videoUrl = videoUrl;
+        existing.whatsapp = whatsapp;
+        existing.pixKey = pixKey;
+        existing.status = 'active';
+      } else {
+        const newId = `inv-${Date.now()}`;
+        invites.unshift({
+          id: newId,
+          name,
+          slug,
+          date,
+          time,
+          theme,
+          videoUrl,
+          videoQuality,
+          whatsapp,
+          mapsUrl: '',
+          pixKey,
+          status: 'active'
+        });
+        selectedInviteId = newId;
+      }
+
+      hideInvalidBanner();
+      renderVideoScreen();
+      renderInvitesList();
+      updateSlugPreview();
+    }
+
+    function navigateDirectRouteForSelected() {
+      const invite = invites.find((item) => item.id === selectedInviteId) || invites[0];
+      if (!invite) return;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('convite', invite.slug);
+      window.history.replaceState({}, '', url.toString());
+      hideInvalidBanner();
+      renderVideoScreen();
+    }
+
+    function simulateMissingInviteRoute() {
+      const invalidSlug = 'convite-inexistente-teste';
+      const url = new URL(window.location.href);
+      url.searchParams.set('convite', invalidSlug);
+      window.history.replaceState({}, '', url.toString());
+
+      const banner = document.getElementById('invalidRouteBanner');
+      document.getElementById('invalidRouteMessage').textContent =
+        `A rota "?convite=${invalidSlug}" não corresponde a nenhum convite ativo cadastrado.`;
+      banner.classList.remove('hidden');
+    }
+
+    function hideInvalidBanner() {
+      document.getElementById('invalidRouteBanner').classList.add('hidden');
+    }
+
+    function resetRouteView() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('convite');
+      window.history.replaceState({}, '', url.toString());
+      hideInvalidBanner();
+      renderVideoScreen();
+    }
+
+    function skipVideoPreview() {
+      const detailsCard = document.getElementById('inviteDetailsCard');
+      if (detailsCard) {
+        detailsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Inicialização ao carregar a página
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const slugParam = params.get('convite');
+
+      if (slugParam) {
+        const found = invites.find((item) => item.slug === slugParam && item.status === 'active');
+        if (found) {
+          selectedInviteId = found.id;
+        } else {
+          selectedInviteId = invites[0].id;
+          const banner = document.getElementById('invalidRouteBanner');
+          document.getElementById('invalidRouteMessage').textContent =
+            `O slug "?convite=${slugParam}" é inválido ou o convite está encerrado/inativo.`;
+          banner.classList.remove('hidden');
+        }
+      }
+
+      selectInvite(selectedInviteId);
+    })();
+  </script>
+</body>
+</html>
