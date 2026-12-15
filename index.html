@@ -740,7 +740,7 @@
         'apikey': sbConfig.anonKey,
         'Authorization': `Bearer ${sbConfig.anonKey}`,
         'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates,return=representation'
+        'Prefer': 'return=representation'
       };
     }
 
@@ -788,16 +788,29 @@
 
     async function pushProjectToSupabase(item, state) {
       if (!isSupabaseReady()) return { ok: false, reason: 'not_configured' };
-      const endpoint = `${sbConfig.url}/rest/v1/${encodeURIComponent(sbConfig.table)}?on_conflict=slug`;
       const payloadData = {
         ...state,
         slug: item.slug,
         id: item.id,
+        name: item.name,
         eventDate: item.eventDate || '',
         theme: item.theme || ''
       };
-      const primaryRow = {
-        slug: item.slug,
+
+      const recordId = String(item.id || item.slug);
+      const cleanSlug = String(item.slug || '');
+
+      // Estrutura exata da sua tabela public.convites (id text, slug text, dados jsonb)
+      const dadosRow = {
+        id: recordId,
+        slug: cleanSlug,
+        dados: payloadData
+      };
+
+      // Estrutura alternativa caso a tabela use coluna 'payload'
+      const payloadColumnRow = {
+        id: recordId,
+        slug: cleanSlug,
         name: item.name,
         event_date: item.eventDate || null,
         theme: item.theme || '',
@@ -818,10 +831,52 @@
         return detail;
       };
 
-      const resp = await fetch(endpoint, {
+      const baseTableEndpoint = `${sbConfig.url}/rest/v1/${encodeURIComponent(sbConfig.table)}`;
+
+      // Verifica se já existe registro com esse slug para atualizar (PATCH) ou inserir (POST)
+      let existingRowId = null;
+      try {
+        const lookupResp = await fetch(
+          `${baseTableEndpoint}?slug=eq.${encodeURIComponent(cleanSlug)}&select=id&limit=1`,
+          {
+            method: 'GET',
+            headers: {
+              'apikey': sbConfig.anonKey,
+              'Authorization': `Bearer ${sbConfig.anonKey}`
+            }
+          }
+        );
+        if (lookupResp.ok) {
+          const found = await lookupResp.json();
+          if (Array.isArray(found) && found.length > 0 && found[0].id !== undefined) {
+            existingRowId = found[0].id;
+          }
+        }
+      } catch (e) {}
+
+      if (existingRowId !== null) {
+        const patchResp = await fetch(
+          `${baseTableEndpoint}?id=eq.${encodeURIComponent(String(existingRowId))}`,
+          {
+            method: 'PATCH',
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({
+              slug: cleanSlug,
+              dados: payloadData
+            })
+          }
+        );
+        if (patchResp.ok) {
+          return { ok: true };
+        }
+        const patchErr = await parseSupabaseError(patchResp);
+        throw new Error(patchErr);
+      }
+
+      const resp = await fetch(baseTableEndpoint, {
         method: 'POST',
         headers: getSupabaseHeaders(),
-        body: JSON.stringify([primaryRow])
+        body: JSON.stringify([dadosRow])
       });
 
       if (resp.ok) {
@@ -830,17 +885,12 @@
 
       const firstError = await parseSupabaseError(resp);
 
-      // Caso a tabela exista sem algumas colunas extras (ex.: apenas slug/name/payload), tenta envio mínimo
+      // Se a tabela não tiver a coluna 'dados', tenta enviar usando 'payload'
       if (resp.status === 400 || resp.status === 42703) {
-        const fallbackRow = {
-          slug: item.slug,
-          name: item.name,
-          payload: payloadData
-        };
-        const fallbackResp = await fetch(endpoint, {
+        const fallbackResp = await fetch(baseTableEndpoint, {
           method: 'POST',
           headers: getSupabaseHeaders(),
-          body: JSON.stringify([fallbackRow])
+          body: JSON.stringify([payloadColumnRow])
         });
         if (fallbackResp.ok) {
           return { ok: true };
@@ -851,9 +901,24 @@
 
       throw new Error(firstError);
     }
-        throw new Error(errDetail);
-      }
-      return { ok: true };
+
+    function extractInviteDataFromRow(row, fallbackSlug = '') {
+      if (!row || typeof row !== 'object') return null;
+      const rawData = (row.dados && typeof row.dados === 'object')
+        ? row.dados
+        : ((row.payload && typeof row.payload === 'object') ? row.payload : {});
+      const cleanSlug = row.slug || rawData.slug || fallbackSlug;
+      return {
+        n: rawData.n || rawData.name || row.name || cleanSlug,
+        d: rawData.d || rawData.eventDate || row.event_date || '',
+        t: rawData.t || rawData.theme || row.theme || '',
+        msg: rawData.msg || DEFAULT_INVITE_MSG,
+        p1: rawData.p1 || '',
+        cta: rawData.cta || 'Clique aqui',
+        v: rawData.v || '',
+        p3: rawData.p3 || '',
+        hs: Array.isArray(rawData.hs) ? rawData.hs : []
+      };
     }
 
     async function fetchInviteBySlugFromSupabase(slug) {
@@ -870,19 +935,7 @@
       if (!resp.ok) return null;
       const rows = await resp.json();
       if (!Array.isArray(rows) || rows.length === 0) return null;
-      const r = rows[0];
-      const p = r.payload && typeof r.payload === 'object' ? r.payload : {};
-      return {
-        n: p.n || r.name || cleanSlug,
-        d: p.d || r.event_date || '',
-        t: p.t || r.theme || '',
-        msg: p.msg || DEFAULT_INVITE_MSG,
-        p1: p.p1 || '',
-        cta: p.cta || 'Clique aqui',
-        v: p.v || '',
-        p3: p.p3 || '',
-        hs: Array.isArray(p.hs) ? p.hs : []
-      };
+      return extractInviteDataFromRow(rows[0], cleanSlug);
     }
 
     async function testAndPullSupabaseProjects() {
@@ -894,7 +947,7 @@
       }
       try {
         if (fb) fb.textContent = 'Sincronizando com o Supabase...';
-        const endpoint = `${sbConfig.url}/rest/v1/${encodeURIComponent(sbConfig.table)}?select=*&order=updated_at.desc`;
+        const endpoint = `${sbConfig.url}/rest/v1/${encodeURIComponent(sbConfig.table)}?select=*`;
         const resp = await fetch(endpoint, {
           method: 'GET',
           headers: {
@@ -902,17 +955,26 @@
             'Authorization': `Bearer ${sbConfig.anonKey}`
           }
         });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        if (!resp.ok) {
+          let detail = `HTTP ${resp.status}`;
+          try {
+            const errJson = await resp.json();
+            const parts = [errJson.code, errJson.message, errJson.details, errJson.hint].filter(Boolean);
+            if (parts.length > 0) detail = `${parts.join(' — ')} (HTTP ${resp.status})`;
+          } catch (e) {}
+          throw new Error(detail);
+        }
         const rows = await resp.json();
         if (Array.isArray(rows)) {
           const remoteItems = rows.map((r) => {
-            const p = r.payload && typeof r.payload === 'object' ? r.payload : {};
+            const p = extractInviteDataFromRow(r, r.slug || '');
+            const cleanSlug = r.slug || p.n || sanitizeSlug(p.n || '');
             return {
-              id: p.id || `sb-${r.slug || Date.now()}`,
-              slug: r.slug || sanitizeSlug(r.name || ''),
-              name: r.name || p.n || 'Convite sem nome',
-              eventDate: r.event_date || p.d || '',
-              theme: r.theme || p.t || '',
+              id: r.id || p.id || `sb-${cleanSlug || Date.now()}`,
+              slug: sanitizeSlug(cleanSlug),
+              name: p.n || 'Convite sem nome',
+              eventDate: p.d || '',
+              theme: p.t || '',
               msg: p.msg || DEFAULT_INVITE_MSG,
               p1Url: (p.p1 && !p.p1.startsWith('data:')) ? p.p1 : '',
               p1Data: (p.p1 && p.p1.startsWith('data:')) ? p.p1 : '',
@@ -941,7 +1003,7 @@
       } catch (err) {
         console.error('Erro Supabase:', err);
         updateSupabaseStatusBadge('Erro na Conexão', false);
-        if (fb) fb.textContent = 'Não foi possível conectar. Confira URL, Anon Key, tabela e políticas RLS.';
+        if (fb) fb.textContent = `Não foi possível conectar: ${err.message || 'confira URL, Anon Key e políticas RLS.'}`;
       }
     }
 
