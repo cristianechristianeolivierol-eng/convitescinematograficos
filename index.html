@@ -33,7 +33,27 @@
   <main id="guestView" class="hidden min-h-screen bg-black flex items-center justify-center p-0 sm:p-4">
     <div id="guestCard" class="w-full max-w-[430px] min-h-screen sm:min-h-[760px] sm:max-h-[860px] bg-slate-950 sm:rounded-[2rem] sm:border sm:border-white/15 overflow-hidden shadow-2xl relative flex flex-col justify-between">
 
-      <!-- TELA DE CONVITES EXPIRADO (APÓS 23:59 DO DIA DO EVENTO) -->
+      <!-- TELA DE CARREGAMENTO DO CONVITE NA NUVEM -->
+      <section id="guestLoadingScreen" class="hidden w-full min-h-screen sm:min-h-[760px] bg-gradient-to-b from-slate-900 via-slate-950 to-black flex flex-col items-center justify-center p-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+        <h2 class="font-display text-2xl font-bold text-white">Carregando Convite...</h2>
+        <p class="text-xs text-slate-400 max-w-xs">
+          Buscando imagens e detalhes especiais do seu convite.
+        </p>
+      </section>
+
+      <!-- TELA DE CONVITE NÃO ENCONTRADO OU AINDA NÃO SINCRONIZADO -->
+      <section id="guestNotFoundScreen" class="hidden w-full min-h-screen sm:min-h-[760px] bg-gradient-to-b from-slate-900 via-slate-950 to-black flex flex-col items-center justify-center p-8 text-center space-y-4">
+        <div class="w-14 h-14 rounded-full bg-indigo-500/15 border border-indigo-400/40 flex items-center justify-center text-2xl">
+          💌
+        </div>
+        <h2 id="guestNotFoundTitle" class="font-display text-3xl font-bold text-white">Convite não encontrado</h2>
+        <p class="text-sm text-slate-300 max-w-xs leading-relaxed">
+          Este link ainda não foi publicado na nuvem ou o identificador do convite está incorreto.
+        </p>
+      </section>
+
+      <!-- TELA DE CONVITE EXPIRADO (APÓS 23:59 DO DIA DO EVENTO) -->
       <section id="guestExpiredScreen" class="hidden w-full min-h-screen sm:min-h-[760px] bg-gradient-to-b from-slate-900 via-slate-950 to-black flex flex-col items-center justify-center p-8 text-center space-y-4">
         <div class="w-14 h-14 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl">
           ✨
@@ -164,6 +184,24 @@
       </div>
     </header>
 
+    <!-- ALERTA DE CONEXÃO NUVEM PARA IMAGENS ABRIREM EM QUALQUER CELULAR -->
+    <section id="cloudWarningBanner" class="bg-amber-950/50 border border-amber-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-1">
+        <p class="text-xs font-bold text-amber-200">
+          ⚠️ Importante para o link abrir com imagens e vídeo em qualquer celular:
+        </p>
+        <p class="text-xs text-amber-100/90">
+          Arquivos selecionados do computador só abrem em outros aparelhos quando o <strong>Supabase</strong> está conectado com a <strong>Anon Key</strong> e o <strong>Bucket público</strong> configurados abaixo (upload automático para a nuvem).
+        </p>
+      </div>
+      <a
+        href="#supabaseConnectionSection"
+        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shrink-0"
+      >
+        Configurar Supabase Agora
+      </a>
+    </section>
+
     <!-- Barra de Entrega ao Cliente -->
     <section class="bg-indigo-950/40 border border-indigo-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -235,6 +273,105 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Coluna Esquerda -->
       <div class="lg:col-span-7 space-y-5">
+
+        <!-- CONEXÃO SUPABASE NO TOPO PARA FACILITAR -->
+        <section id="supabaseConnectionSection" class="bg-slate-900 border border-cyan-700/50 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-cyan-300 uppercase tracking-wider">Conectar Supabase (Nuvem + Imagens Públicas)</h2>
+              <p class="text-[11px] text-slate-400">
+                Quando conectado, as imagens e vídeos selecionados do computador são enviados automaticamente para o Storage do Supabase e salvos na tabela <strong>convites</strong>.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-cyan-200 bg-slate-950 border border-slate-700 px-3 py-1.5 rounded-xl">
+                <input
+                  id="sbEnabledToggle"
+                  type="checkbox"
+                  checked
+                  onchange="saveSupabaseConfig()"
+                  class="rounded border-slate-600 text-cyan-500 focus:ring-cyan-500"
+                />
+                <span>Ativar Supabase</span>
+              </label>
+              <span id="sbStatusBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                Modo Local
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sbProjectUrl" class="block text-xs font-medium text-slate-300 mb-1">
+                Supabase Project URL
+              </label>
+              <input
+                id="sbProjectUrl"
+                type="url"
+                value="https://uevgfzuosfudlokwkoxr.supabase.co"
+                placeholder="https://uevgfzuosfudlokwkoxr.supabase.co"
+                oninput="saveSupabaseConfig()"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+
+            <div>
+              <label for="sbAnonKey" class="block text-xs font-medium text-slate-300 mb-1">
+                Supabase Anon / Publishable Key *
+              </label>
+              <input
+                id="sbAnonKey"
+                type="password"
+                placeholder="Cole aqui a chave anon public do Supabase (eyJ...)"
+                oninput="saveSupabaseConfig()"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sbTableName" class="block text-xs font-medium text-slate-300 mb-1">
+                Tabela de Convites no Supabase
+              </label>
+              <input
+                id="sbTableName"
+                type="text"
+                value="convites"
+                oninput="saveSupabaseConfig()"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+
+            <div>
+              <label for="sbBucketName" class="block text-xs font-medium text-slate-300 mb-1">
+                Bucket Público no Storage (Upload de Fotos/Vídeos)
+              </label>
+              <input
+                id="sbBucketName"
+                type="text"
+                value="convites-media"
+                placeholder="convites-media"
+                oninput="saveSupabaseConfig()"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p id="sbSyncFeedback" class="text-[11px] text-slate-400">
+              Cole a Anon Key do projeto uevgfzuosfudlokwkoxr.supabase.co para ativar o upload na nuvem.
+            </p>
+            <button
+              type="button"
+              onclick="testAndPullSupabaseProjects()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-700 hover:bg-cyan-600 text-white transition"
+            >
+              Sincronizar com Supabase
+            </button>
+          </div>
+        </section>
+
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <h2 class="text-sm font-bold text-white uppercase tracking-wider">Identificação do Projeto</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -245,7 +382,7 @@
               <input
                 id="clientName"
                 type="text"
-                placeholder="Ex.: Lucas Gabriel"
+                placeholder="Ex.: Antony"
                 oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
@@ -280,11 +417,14 @@
 
         <!-- PÁGINA 1 -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider">Página 1 — Capa + Botão "Clique aqui"</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider">Página 1 — Capa + Botão "Clique aqui"</h2>
+            <span id="p1UploadStatus" class="text-[11px] font-medium text-slate-400"></span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="p1ImageUrl" class="block text-xs font-medium text-slate-300 mb-1">
-                URL da Imagem da Capa
+                URL Pública da Imagem da Capa
               </label>
               <input
                 id="p1ImageUrl"
@@ -297,7 +437,7 @@
 
             <div>
               <label for="p1ImageFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar imagem do computador
+                Ou selecionar imagem (envia p/ Supabase Storage)
               </label>
               <input
                 id="p1ImageFile"
@@ -336,7 +476,10 @@
 
         <!-- PÁGINA 2 -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 class="text-sm font-bold text-indigo-300 uppercase tracking-wider">Página 2 — Vídeo do Convite</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-indigo-300 uppercase tracking-wider">Página 2 — Vídeo do Convite</h2>
+            <span id="p2UploadStatus" class="text-[11px] font-medium text-slate-400"></span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="p2VideoUrl" class="block text-xs font-medium text-slate-300 mb-1">
@@ -345,7 +488,7 @@
               <input
                 id="p2VideoUrl"
                 type="url"
-                placeholder="https://seu-projeto.supabase.co/storage/v1/object/public/..."
+                placeholder="https://uevgfzuosfudlokwkoxr.supabase.co/storage/v1/object/public/..."
                 oninput="handleUrlInput('p2')"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
@@ -353,7 +496,7 @@
 
             <div>
               <label for="p2VideoFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar vídeo MP4 do computador
+                Ou selecionar vídeo MP4 (envia p/ Supabase Storage)
               </label>
               <input
                 id="p2VideoFile"
@@ -372,7 +515,7 @@
               <button type="button" onclick="clearMedia('p2')" class="text-[11px] text-rose-300 hover:text-rose-200 px-2 py-0.5">Limpar</button>
             </div>
             <video id="adminVideoPreview" controls playsinline class="w-full max-h-64 rounded-lg bg-black"></video>
-            <p id="p2VideoNote" class="text-[11px] text-slate-400"></p>
+            <p id="p2VideoNote" class="text-[11px] text-slate-400 break-all"></p>
           </div>
         </section>
 
@@ -380,19 +523,22 @@
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-emerald-300 uppercase tracking-wider">Página 3 — Arte Final + Círculos Clicáveis</h2>
-            <button
-              type="button"
-              onclick="addHotspot()"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition"
-            >
-              + Adicionar Círculo de Link
-            </button>
+            <div class="flex items-center gap-2">
+              <span id="p3UploadStatus" class="text-[11px] font-medium text-slate-400"></span>
+              <button
+                type="button"
+                onclick="addHotspot()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition"
+              >
+                + Adicionar Círculo de Link
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="p3ImageUrl" class="block text-xs font-medium text-slate-300 mb-1">
-                URL da Arte da Página 3
+                URL Pública da Arte da Página 3
               </label>
               <input
                 id="p3ImageUrl"
@@ -405,7 +551,7 @@
 
             <div>
               <label for="p3ImageFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar arte do computador
+                Ou selecionar arte (envia p/ Supabase Storage)
               </label>
               <input
                 id="p3ImageFile"
@@ -424,108 +570,14 @@
           <div id="hotspotsEditorList" class="space-y-3"></div>
         </section>
 
-        <section id="supabaseConnectionSection" class="bg-slate-900 border border-cyan-700/40 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold text-cyan-300 uppercase tracking-wider">Conectar Supabase</h2>
-              <p class="text-[11px] text-slate-400">
-                Ative e conecte o painel e os links <strong>?convite=...</strong> ao seu banco/storage no Supabase para os convites abrirem em qualquer celular ou navegador sem exigir login.
-              </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-cyan-200 bg-slate-950 border border-slate-700 px-3 py-1.5 rounded-xl">
-                <input
-                  id="sbEnabledToggle"
-                  type="checkbox"
-                  checked
-                  onchange="saveSupabaseConfig()"
-                  class="rounded border-slate-600 text-cyan-500 focus:ring-cyan-500"
-                />
-                <span>Ativar Supabase</span>
-              </label>
-              <span id="sbStatusBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-                Modo Local
-              </span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="sbProjectUrl" class="block text-xs font-medium text-slate-300 mb-1">
-                Supabase Project URL
-              </label>
-              <input
-                id="sbProjectUrl"
-                type="url"
-                placeholder="https://xxxx.supabase.co"
-                oninput="saveSupabaseConfig()"
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div>
-              <label for="sbAnonKey" class="block text-xs font-medium text-slate-300 mb-1">
-                Supabase Anon / Publishable Key
-              </label>
-              <input
-                id="sbAnonKey"
-                type="password"
-                placeholder="eyJhbGciOi..."
-                oninput="saveSupabaseConfig()"
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="sbTableName" class="block text-xs font-medium text-slate-300 mb-1">
-                Tabela de Convites no Supabase
-              </label>
-              <input
-                id="sbTableName"
-                type="text"
-                value="convites"
-                oninput="saveSupabaseConfig()"
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div>
-              <label for="sbBucketName" class="block text-xs font-medium text-slate-300 mb-1">
-                Bucket de Mídia (Opcional)
-              </label>
-              <input
-                id="sbBucketName"
-                type="text"
-                placeholder="convites-media"
-                oninput="saveSupabaseConfig()"
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <p id="sbSyncFeedback" class="text-[11px] text-slate-400">
-              Preencha URL e Anon Key para sincronizar na nuvem ao salvar.
-            </p>
-            <button
-              type="button"
-              onclick="testAndPullSupabaseProjects()"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-700 hover:bg-cyan-600 text-white transition"
-            >
-              Sincronizar com Supabase
-            </button>
-          </div>
-        </section>
-
         <div class="flex justify-end">
           <button
             type="button"
+            id="saveProjectBtn"
             onclick="saveCurrentProject()"
             class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition"
           >
-            Salvar Projeto na Lista
+            Salvar Projeto na Lista e na Nuvem
           </button>
         </div>
       </div>
@@ -592,12 +644,15 @@
   <script>
     const STORAGE_KEY = 'convites_3paginas_v6';
     const SB_CONFIG_KEY = 'convites_supabase_config_v1';
+    const DEFAULT_SB_URL = 'https://uevgfzuosfudlokwkoxr.supabase.co';
+    const DEFAULT_SB_BUCKET = 'convites-media';
+
     let sbConfig = {
       enabled: true,
-      url: '',
+      url: DEFAULT_SB_URL,
       anonKey: '',
       table: 'convites',
-      bucket: ''
+      bucket: DEFAULT_SB_BUCKET
     };
 
     function loadSupabaseConfig() {
@@ -607,10 +662,10 @@
           const parsed = JSON.parse(raw);
           sbConfig = {
             enabled: parsed.enabled !== undefined ? Boolean(parsed.enabled) : true,
-            url: String(parsed.url || '').trim().replace(/\/+$/, ''),
+            url: String(parsed.url || DEFAULT_SB_URL).trim().replace(/\/+$/, ''),
             anonKey: String(parsed.anonKey || '').trim(),
             table: String(parsed.table || 'convites').trim() || 'convites',
-            bucket: String(parsed.bucket || '').trim()
+            bucket: String(parsed.bucket || DEFAULT_SB_BUCKET).trim() || DEFAULT_SB_BUCKET
           };
         }
       } catch (e) {}
@@ -621,10 +676,10 @@
       const tblEl = document.getElementById('sbTableName');
       const bktEl = document.getElementById('sbBucketName');
       if (togEl) togEl.checked = sbConfig.enabled !== false;
-      if (urlEl) urlEl.value = sbConfig.url;
-      if (keyEl) keyEl.value = sbConfig.anonKey;
-      if (tblEl) tblEl.value = sbConfig.table;
-      if (bktEl) bktEl.value = sbConfig.bucket;
+      if (urlEl) urlEl.value = sbConfig.url || DEFAULT_SB_URL;
+      if (keyEl) keyEl.value = sbConfig.anonKey || '';
+      if (tblEl) tblEl.value = sbConfig.table || 'convites';
+      if (bktEl) bktEl.value = sbConfig.bucket || DEFAULT_SB_BUCKET;
       updateSupabaseStatusBadge();
     }
 
@@ -637,10 +692,10 @@
 
       sbConfig = {
         enabled: togEl ? Boolean(togEl.checked) : true,
-        url: urlEl ? urlEl.value.trim().replace(/\/+$/, '') : '',
+        url: urlEl ? urlEl.value.trim().replace(/\/+$/, '') : DEFAULT_SB_URL,
         anonKey: keyEl ? keyEl.value.trim() : '',
         table: (tblEl && tblEl.value.trim()) ? tblEl.value.trim() : 'convites',
-        bucket: bktEl ? bktEl.value.trim() : ''
+        bucket: (bktEl && bktEl.value.trim()) ? bktEl.value.trim() : DEFAULT_SB_BUCKET
       };
 
       try {
@@ -653,8 +708,16 @@
       return Boolean(sbConfig.enabled !== false && sbConfig.url && sbConfig.anonKey && sbConfig.table);
     }
 
+    function isSupabaseStorageReady() {
+      return Boolean(isSupabaseReady() && sbConfig.bucket);
+    }
+
     function updateSupabaseStatusBadge(customLabel, isConnected) {
       const badge = document.getElementById('sbStatusBadge');
+      const banner = document.getElementById('cloudWarningBanner');
+      if (banner) {
+        banner.classList.toggle('hidden', isSupabaseStorageReady());
+      }
       if (!badge) return;
       if (customLabel) {
         badge.textContent = customLabel;
@@ -667,8 +730,8 @@
         badge.textContent = 'Supabase Configurado';
         badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-950 text-cyan-300 border border-cyan-700/60';
       } else {
-        badge.textContent = 'Modo Local';
-        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+        badge.textContent = 'Chave Anon Pendente';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-950 text-amber-300 border border-amber-700/60';
       }
     }
 
@@ -679,6 +742,48 @@
         'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates,return=representation'
       };
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const bstr = atob(parts[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      return new Blob([u8arr], { type: mime });
+    }
+
+    async function uploadBlobToSupabaseStorage(blob, folder, fileName) {
+      if (!isSupabaseStorageReady()) {
+        throw new Error('Bucket do Supabase não configurado.');
+      }
+      const cleanName = sanitizeSlug(fileName.replace(/\.[^/.]+$/, '')) || 'arquivo';
+      const extMatch = fileName.match(/\.([a-zA-Z0-9]+)$/);
+      const ext = extMatch ? extMatch[1].toLowerCase() : (blob.type.includes('png') ? 'png' : (blob.type.includes('mp4') ? 'mp4' : 'jpg'));
+      const objectPath = `${folder}/${Date.now()}-${cleanName}.${ext}`;
+      const uploadEndpoint = `${sbConfig.url}/storage/v1/object/${encodeURIComponent(sbConfig.bucket)}/${objectPath}`;
+
+      const resp = await fetch(uploadEndpoint, {
+        method: 'POST',
+        headers: {
+          'apikey': sbConfig.anonKey,
+          'Authorization': `Bearer ${sbConfig.anonKey}`,
+          'Content-Type': blob.type || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: blob
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(errText || `Erro HTTP ${resp.status} no Storage`);
+      }
+
+      return `${sbConfig.url}/storage/v1/object/public/${encodeURIComponent(sbConfig.bucket)}/${objectPath}`;
     }
 
     async function pushProjectToSupabase(item, state) {
@@ -742,8 +847,8 @@
     async function testAndPullSupabaseProjects() {
       const fb = document.getElementById('sbSyncFeedback');
       if (!isSupabaseReady()) {
-        if (fb) fb.textContent = 'Preencha URL e Anon Key do Supabase primeiro.';
-        updateSupabaseStatusBadge('Chaves Pendentes', false);
+        if (fb) fb.textContent = 'Cole a Supabase Anon Key acima primeiro para conectar.';
+        updateSupabaseStatusBadge('Chave Anon Pendente', false);
         return;
       }
       try {
@@ -799,7 +904,6 @@
       }
     }
 
-
     const DEFAULT_INVITE_MSG = 'Você acaba de receber o convite especial de {nome}! Clique no link abaixo para abrir:';
 
     let p1DataUrl = '';
@@ -828,7 +932,6 @@
         }
       } catch (e) {}
 
-      // Migração única da v5 apenas quando ainda não existe registro na v6
       try {
         const rawV5 = localStorage.getItem('convites_3paginas_v5');
         if (rawV5) {
@@ -865,7 +968,6 @@
           } catch (e) {}
         }
       }
-      // Garante que itens removidos não voltem da chave antiga v5
       try {
         localStorage.removeItem('convites_3paginas_v5');
       } catch (e) {}
@@ -903,12 +1005,11 @@
       return String(raw || '')
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9-]+/g, '-')
         .replace(/^-+|-+$/g, '');
     }
 
-    // Comprime imagem selecionada do computador para caber bem no armazenamento e funcionar de forma fluida
     function compressImageFile(file, maxWidth = 1080, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -941,28 +1042,75 @@
     async function handleLocalImageUpload(event, target) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      const statusEl = document.getElementById(target === 'p1' ? 'p1UploadStatus' : 'p3UploadStatus');
       try {
+        if (statusEl) statusEl.textContent = 'Otimizando imagem...';
         const compressed = await compressImageFile(file);
-        if (target === 'p1') {
-          p1DataUrl = compressed;
+
+        if (isSupabaseStorageReady()) {
+          if (statusEl) statusEl.textContent = 'Enviando imagem para Supabase Storage...';
+          const blob = dataUrlToBlob(compressed);
+          const slugFolder = getInviteSlug(getCurrentState());
+          const publicUrl = await uploadBlobToSupabaseStorage(blob, slugFolder, file.name);
+          if (target === 'p1') {
+            p1DataUrl = '';
+            document.getElementById('p1ImageUrl').value = publicUrl;
+          } else {
+            p3DataUrl = '';
+            document.getElementById('p3ImageUrl').value = publicUrl;
+          }
+          if (statusEl) statusEl.textContent = '✅ Salva na nuvem (Supabase)';
         } else {
-          p3DataUrl = compressed;
+          if (target === 'p1') {
+            p1DataUrl = compressed;
+          } else {
+            p3DataUrl = compressed;
+          }
+          if (statusEl) statusEl.textContent = '⚠️ Apenas local (configure Supabase p/ abrir no celular)';
         }
         syncAll();
       } catch (err) {
-        alert('Não foi possível carregar essa imagem. Tente outro arquivo JPG ou PNG.');
+        console.error('Erro no upload da imagem:', err);
+        if (statusEl) statusEl.textContent = '⚠️ Falha no Storage — mantida localmente';
+        try {
+          const fallbackCompressed = await compressImageFile(file);
+          if (target === 'p1') p1DataUrl = fallbackCompressed;
+          else p3DataUrl = fallbackCompressed;
+          syncAll();
+        } catch (e) {}
+        alert('Não foi possível enviar ao Storage do Supabase (verifique se o bucket "' + sbConfig.bucket + '" é público e tem política de upload). A imagem ficou apenas local por enquanto.');
       }
     }
 
-    function handleLocalVideoUpload(event) {
+    async function handleLocalVideoUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       p2FileName = file.name;
-      // Cria URL temporária imediata para reprodução local
+      const statusEl = document.getElementById('p2UploadStatus');
+
       const blobUrl = URL.createObjectURL(file);
       p2DataUrl = blobUrl;
+      syncAll();
 
-      // Para vídeos menores (até ~3.5 MB), também converte em dataURL para salvar junto com o convite no navegador
+      if (isSupabaseStorageReady()) {
+        try {
+          if (statusEl) statusEl.textContent = 'Enviando vídeo MP4 para Supabase Storage...';
+          const slugFolder = getInviteSlug(getCurrentState());
+          const publicVideoUrl = await uploadBlobToSupabaseStorage(file, slugFolder, file.name);
+          p2DataUrl = '';
+          document.getElementById('p2VideoUrl').value = publicVideoUrl;
+          if (statusEl) statusEl.textContent = '✅ Vídeo salvo na nuvem (Supabase)';
+          syncAll();
+          return;
+        } catch (err) {
+          console.error('Erro ao enviar vídeo ao Supabase Storage:', err);
+          if (statusEl) statusEl.textContent = '⚠️ Falha no upload do vídeo p/ Storage';
+          alert('Não foi possível enviar o vídeo para o bucket "' + sbConfig.bucket + '" no Supabase. Cole o link público MP4 no campo ao lado ou verifique as políticas do Storage.');
+        }
+      } else if (statusEl) {
+        statusEl.textContent = '⚠️ Vídeo apenas local (configure Supabase p/ abrir no celular)';
+      }
+
       if (file.size <= 3.5 * 1024 * 1024) {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -971,7 +1119,6 @@
         };
         reader.readAsDataURL(file);
       }
-      syncAll();
     }
 
     function handleUrlInput(target) {
@@ -993,27 +1140,28 @@
         p1DataUrl = '';
         document.getElementById('p1ImageUrl').value = '';
         document.getElementById('p1ImageFile').value = '';
+        document.getElementById('p1UploadStatus').textContent = '';
       } else if (target === 'p2') {
         p2DataUrl = '';
         p2FileName = '';
         document.getElementById('p2VideoUrl').value = '';
         document.getElementById('p2VideoFile').value = '';
+        document.getElementById('p2UploadStatus').textContent = '';
       } else if (target === 'p3') {
         p3DataUrl = '';
         document.getElementById('p3ImageUrl').value = '';
         document.getElementById('p3ImageFile').value = '';
+        document.getElementById('p3UploadStatus').textContent = '';
       }
       syncAll();
     }
 
-    // Retorna o horário limite de 23:59:59 do dia do evento no fuso local
     function getEventDeadline(isoDate) {
       if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
       const [y, m, d] = isoDate.split('-').map(Number);
       return new Date(y, m - 1, d, 23, 59, 59, 999);
     }
 
-    // O convite fica ativo até às 23:59:59 do dia do evento
     function isEventExpired(isoDate) {
       const deadline = getEventDeadline(isoDate);
       if (!deadline) return false;
@@ -1041,10 +1189,10 @@
         d: eventDate,
         t: theme,
         msg: msg,
-        p1: p1DataUrl || p1Url,
+        p1: p1Url || p1DataUrl,
         cta: p1Cta,
         v: p2Url || p2DataUrl,
-        p3: p3DataUrl || p3Url,
+        p3: p3Url || p3DataUrl,
         hs: hotspots.map((h) => ({
           l: h.label,
           tp: h.type,
@@ -1081,11 +1229,13 @@ ${link}`;
       document.getElementById('shareUrlOutput').value = link;
       document.getElementById('fullMessagePreview').value = buildFullMessageWithLink();
 
-      const p1Src = p1DataUrl || document.getElementById('p1ImageUrl').value.trim();
+      const p1Src = document.getElementById('p1ImageUrl').value.trim() || p1DataUrl;
       const p1Box = document.getElementById('p1PreviewThumb');
       if (p1Src) {
         document.getElementById('p1ThumbImg').src = p1Src;
-        document.getElementById('p1ThumbSource').textContent = p1DataUrl ? 'Imagem selecionada do computador (otimizada)' : p1Src;
+        document.getElementById('p1ThumbSource').textContent = p1Src.startsWith('data:')
+          ? 'Imagem local (configure o Supabase para abrir em outros dispositivos)'
+          : p1Src;
         p1Box.classList.remove('hidden');
       } else {
         p1Box.classList.add('hidden');
@@ -1096,11 +1246,9 @@ ${link}`;
       const vidPrev = document.getElementById('adminVideoPreview');
       if (p2Src) {
         vidPrev.src = p2Src;
-        let note = `Link do vídeo: ${p2Src}`;
+        let note = `Link público do vídeo: ${p2Src}`;
         if (p2DataUrl) {
-          note = p2DataUrl.startsWith('data:')
-            ? `Vídeo carregado (${p2FileName || 'arquivo local'}) e salvo no projeto.`
-            : `Vídeo carregado (${p2FileName || 'arquivo local'}). Para enviar em outros aparelhos com vídeos grandes, use também a URL do Supabase/Cloudinary.`;
+          note = `Vídeo apenas local (${p2FileName || 'arquivo'}). Conecte o Supabase Storage ou cole a URL MP4 acima para abrir no celular.`;
         }
         document.getElementById('p2VideoNote').textContent = note;
         p2Box.classList.remove('hidden');
@@ -1109,7 +1257,7 @@ ${link}`;
         p2Box.classList.add('hidden');
       }
 
-      const p3Src = p3DataUrl || document.getElementById('p3ImageUrl').value.trim();
+      const p3Src = document.getElementById('p3ImageUrl').value.trim() || p3DataUrl;
       const stageImg = document.getElementById('editorStageImg');
       const placeholder = document.getElementById('editorStagePlaceholder');
       if (p3Src) {
@@ -1343,18 +1491,50 @@ ${link}`;
       document.getElementById('inviteIntroMessage').value = DEFAULT_INVITE_MSG;
       document.getElementById('p1ImageUrl').value = '';
       document.getElementById('p1ImageFile').value = '';
+      document.getElementById('p1UploadStatus').textContent = '';
       document.getElementById('p1CtaText').value = 'Clique aqui';
       document.getElementById('p2VideoUrl').value = '';
       document.getElementById('p2VideoFile').value = '';
+      document.getElementById('p2UploadStatus').textContent = '';
       document.getElementById('p3ImageUrl').value = '';
       document.getElementById('p3ImageFile').value = '';
+      document.getElementById('p3UploadStatus').textContent = '';
       syncAll();
     }
 
-    function saveCurrentProject() {
+    async function saveCurrentProject() {
+      const saveBtn = document.getElementById('saveProjectBtn');
+      const originalBtnText = saveBtn ? saveBtn.textContent : 'Salvar Projeto na Lista e na Nuvem';
+
       try {
-        const state = getCurrentState();
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Salvando...';
+        }
+
+        let state = getCurrentState();
         const safeSlug = getInviteSlug(state);
+
+        // Se ainda houver imagem ou vídeo em base64/blob e o Supabase Storage estiver pronto, sobe agora antes de salvar
+        if (isSupabaseStorageReady()) {
+          if (p1DataUrl && p1DataUrl.startsWith('data:')) {
+            const url1 = await uploadBlobToSupabaseStorage(dataUrlToBlob(p1DataUrl), safeSlug, 'capa-p1.jpg');
+            p1DataUrl = '';
+            document.getElementById('p1ImageUrl').value = url1;
+          }
+          if (p3DataUrl && p3DataUrl.startsWith('data:')) {
+            const url3 = await uploadBlobToSupabaseStorage(dataUrlToBlob(p3DataUrl), safeSlug, 'arte-p3.jpg');
+            p3DataUrl = '';
+            document.getElementById('p3ImageUrl').value = url3;
+          }
+          if (p2DataUrl && p2DataUrl.startsWith('data:')) {
+            const url2 = await uploadBlobToSupabaseStorage(dataUrlToBlob(p2DataUrl), safeSlug, p2FileName || 'video-p2.mp4');
+            p2DataUrl = '';
+            document.getElementById('p2VideoUrl').value = url2;
+          }
+          state = getCurrentState();
+        }
+
         const vUrlInput = document.getElementById('p2VideoUrl').value.trim();
         const savedVideo = vUrlInput || (p2DataUrl && !p2DataUrl.startsWith('blob:') ? p2DataUrl : '');
 
@@ -1404,26 +1584,30 @@ ${link}`;
         syncAll();
 
         if (isSupabaseReady()) {
-          pushProjectToSupabase(item, slugState)
-            .then(() => {
-              updateSupabaseStatusBadge('Supabase Sincronizado', true);
-              const fb = document.getElementById('sbSyncFeedback');
-              if (fb) fb.textContent = `Convite "${item.slug}" salvo localmente e no Supabase.`;
-              alert('Projeto salvo na lista e sincronizado com o Supabase!');
-            })
-            .catch((sbErr) => {
-              console.error('Falha ao enviar para Supabase:', sbErr);
-              updateSupabaseStatusBadge('Salvo Local (Erro SB)', false);
-              const fb = document.getElementById('sbSyncFeedback');
-              if (fb) fb.textContent = 'Salvo localmente, mas falhou ao enviar ao Supabase. Verifique tabela e permissões.';
-              alert('Projeto salvo localmente na lista (verifique a conexão com o Supabase).');
-            });
+          try {
+            await pushProjectToSupabase(item, slugState);
+            updateSupabaseStatusBadge('Supabase Sincronizado', true);
+            const fb = document.getElementById('sbSyncFeedback');
+            if (fb) fb.textContent = `Convite "${item.slug}" salvo localmente e na nuvem (Supabase).`;
+            alert(`Convite "${item.name}" salvo com sucesso na lista e na nuvem! Agora o link ?convite=${item.slug} abre em qualquer celular.`);
+          } catch (sbErr) {
+            console.error('Falha ao enviar para Supabase:', sbErr);
+            updateSupabaseStatusBadge('Salvo Local (Erro SB)', false);
+            const fb = document.getElementById('sbSyncFeedback');
+            if (fb) fb.textContent = 'Salvo localmente, mas falhou ao enviar ao Supabase. Verifique tabela e permissões.';
+            alert('Projeto salvo localmente, mas houve erro ao enviar ao Supabase. Verifique a Anon Key e as políticas RLS da tabela convites.');
+          }
         } else {
-          alert('Projeto salvo na lista com sucesso!');
+          alert('Projeto salvo apenas neste computador! Para que o link ?convite=' + item.slug + ' abra em outros celulares, preencha a Supabase Anon Key na secção Conectar Supabase e salve novamente.');
         }
       } catch (err) {
         console.error('Erro ao salvar projeto:', err);
-        alert('Não foi possível salvar agora. Verifique se há espaço disponível no navegador.');
+        alert('Não foi possível salvar agora. Verifique se há espaço disponível ou tente novamente.');
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalBtnText;
+        }
       }
     }
 
@@ -1488,9 +1672,14 @@ ${link}`;
       savedProjects.forEach((p) => {
         const expired = isEventExpired(p.eventDate);
         const dateLabel = formatDateBr(p.eventDate);
+        const isCloudMedia = Boolean((p.p1Url && p.p1Url.startsWith('http')) || (p.p3Url && p.p3Url.startsWith('http')));
+        const cloudBadge = isCloudMedia
+          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-700/50 text-cyan-300 text-[10px] font-semibold">Nuvem OK</span>'
+          : '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-700/50 text-amber-300 text-[10px] font-semibold">Só local</span>';
+
         const statusBadge = expired
-          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-950 border border-rose-700/60 text-rose-300 text-[10px] font-semibold">Passou das 23:59 — pode excluir</span>'
-          : (dateLabel ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-[10px] font-semibold">Válido até 23:59 de ${escapeHtml(dateLabel)}</span>` : '<span class="ml-1.5 text-[10px] text-slate-500">Sem data limite</span>');
+          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-950 border border-rose-700/60 text-rose-300 text-[10px] font-semibold">Passou das 23:59</span>'
+          : (dateLabel ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-[10px] font-semibold">Até 23:59 de ${escapeHtml(dateLabel)}</span>` : '');
 
         const row = document.createElement('div');
         row.className = `rounded-xl border p-3 flex items-center justify-between gap-2 ${
@@ -1500,6 +1689,7 @@ ${link}`;
           <div class="min-w-0">
             <div class="flex flex-wrap items-center">
               <p class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</p>
+              ${cloudBadge}
               ${statusBadge}
             </div>
             <p class="text-[11px] text-slate-400 truncate">${escapeHtml(p.theme || 'Sem tema')}</p>
@@ -1547,10 +1737,35 @@ ${link}`;
       renderSavedProjects();
     }
 
-    function showGuestExpiredScreen(state) {
+    function hideAllGuestScreens() {
+      document.getElementById('guestLoadingScreen').classList.add('hidden');
+      document.getElementById('guestNotFoundScreen').classList.add('hidden');
+      document.getElementById('guestExpiredScreen').classList.add('hidden');
       document.getElementById('guestPage1').classList.add('hidden');
       document.getElementById('guestPage2').classList.add('hidden');
       document.getElementById('guestPage3').classList.add('hidden');
+    }
+
+    function showGuestLoadingScreen() {
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('guestView').classList.remove('hidden');
+      hideAllGuestScreens();
+      document.getElementById('guestLoadingScreen').classList.remove('hidden');
+    }
+
+    function showGuestNotFoundScreen(slug) {
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('guestView').classList.remove('hidden');
+      hideAllGuestScreens();
+      const niceName = slug ? slug.replace(/-/g, ' ') : '';
+      document.getElementById('guestNotFoundTitle').textContent = niceName
+        ? `Convite de ${niceName}`
+        : 'Convite não encontrado';
+      document.getElementById('guestNotFoundScreen').classList.remove('hidden');
+    }
+
+    function showGuestExpiredScreen(state) {
+      hideAllGuestScreens();
       const vid = document.getElementById('p2Video');
       if (vid && !vid.paused) vid.pause();
 
@@ -1569,13 +1784,12 @@ ${link}`;
 
       updateGuestMetaTitle(state.n, new URLSearchParams(window.location.search).get('convite') || '');
 
-      // Se o convite já passou das 23:59 do dia do evento, exibe tela de encerrado para o convidado
       if (isEventExpired(state.d)) {
         showGuestExpiredScreen(state);
         return;
       }
 
-      document.getElementById('guestExpiredScreen').classList.add('hidden');
+      hideAllGuestScreens();
 
       const p1Img = document.getElementById('p1Image');
       const p1Fallback = document.getElementById('p1FallbackBg');
@@ -1813,10 +2027,11 @@ ${link}`;
       const slugParam = params.get('convite');
       const token = params.get('c');
 
+      loadSupabaseConfig();
+
       if (slugParam || token) {
-        document.getElementById('adminPanel').classList.add('hidden');
-        document.getElementById('guestView').classList.remove('hidden');
         updateGuestMetaTitle('', slugParam);
+        showGuestLoadingScreen();
       }
 
       if (slugParam) {
@@ -1836,10 +2051,10 @@ ${link}`;
               d: matched.eventDate || '',
               t: matched.theme,
               msg: matched.msg,
-              p1: matched.p1Data || matched.p1Url || '',
+              p1: matched.p1Url || matched.p1Data || '',
               cta: matched.cta || 'Clique aqui',
               v: matched.vUrl || matched.vData || '',
-              p3: matched.p3Data || matched.p3Url || '',
+              p3: matched.p3Url || matched.p3Data || '',
               hs: matched.hs || []
             });
             return;
@@ -1856,21 +2071,20 @@ ${link}`;
         }
       }
 
-      loadSupabaseConfig();
-
       if (slugParam || token) {
-        document.getElementById('p1FallbackTitle').textContent = slugParam
-          ? `Convite — ${slugParam.replace(/-/g, ' ')}`
-          : 'Convite Especial';
-        document.getElementById('p1FallbackBg').classList.remove('hidden');
-
         if (slugParam && isSupabaseReady()) {
           fetchInviteBySlugFromSupabase(slugParam).then((remoteInvite) => {
             if (remoteInvite) {
               updateGuestMetaTitle(remoteInvite.n, slugParam);
               renderGuestInvite(remoteInvite);
+            } else {
+              showGuestNotFoundScreen(slugParam);
             }
-          }).catch(() => {});
+          }).catch(() => {
+            showGuestNotFoundScreen(slugParam);
+          });
+        } else {
+          showGuestNotFoundScreen(slugParam);
         }
         return;
       }
