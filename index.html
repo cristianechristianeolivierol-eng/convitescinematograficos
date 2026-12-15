@@ -33,7 +33,7 @@
   <main id="guestView" class="hidden min-h-screen bg-black flex items-center justify-center p-0 sm:p-4">
     <div id="guestCard" class="w-full max-w-[430px] min-h-screen sm:min-h-[760px] sm:max-h-[860px] bg-slate-950 sm:rounded-[2rem] sm:border sm:border-white/15 overflow-hidden shadow-2xl relative flex flex-col justify-between">
 
-      <!-- TELA DE CONVITE EXPIRADO (APÓS 23:59 DO DIA DO EVENTO) -->
+      <!-- TELA DE CONVITES EXPIRADO (APÓS 23:59 DO DIA DO EVENTO) -->
       <section id="guestExpiredScreen" class="hidden w-full min-h-screen sm:min-h-[760px] bg-gradient-to-b from-slate-900 via-slate-950 to-black flex flex-col items-center justify-center p-8 text-center space-y-4">
         <div class="w-14 h-14 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl">
           ✨
@@ -51,9 +51,9 @@
           id="p1Image"
           src=""
           alt="Capa do Convite"
-          class="hidden absolute inset-0 w-full h-full object-cover"
+          class="absolute inset-0 w-full h-full object-cover"
         />
-        <div id="p1FallbackBg" class="absolute inset-0 bg-gradient-to-b from-indigo-950 via-slate-900 to-black flex flex-col items-center justify-center p-6 text-center">
+        <div id="p1FallbackBg" class="hidden absolute inset-0 bg-gradient-to-b from-indigo-950 via-slate-900 to-black flex flex-col items-center justify-center p-6 text-center">
           <p id="p1FallbackTitle" class="font-display text-3xl font-bold text-white"></p>
         </div>
 
@@ -75,9 +75,9 @@
             id="p2Video"
             controls
             playsinline
-            class="hidden w-full h-full max-h-[82vh] object-contain bg-black"
+            class="w-full h-full max-h-[82vh] object-contain bg-black"
           ></video>
-          <div id="p2VideoEmpty" class="p-8 text-center text-slate-300 text-sm">
+          <div id="p2VideoEmpty" class="hidden p-8 text-center text-slate-300 text-sm">
             Vídeo ainda não vinculado.
           </div>
         </div>
@@ -108,16 +108,16 @@
               id="p3ArtImage"
               src=""
               alt="Informações e Links do Convite"
-              class="hidden w-full h-auto block select-none"
+              class="w-full h-auto block select-none"
             />
-            <div id="p3FallbackArt" class="py-24 px-6 text-center text-xs text-slate-400">
+            <div id="p3FallbackArt" class="hidden py-24 px-6 text-center text-xs text-slate-400">
               Arte da Página 3 não carregada.
             </div>
             <div id="p3HotspotsLayer" class="absolute inset-0"></div>
           </div>
         </div>
 
-        <div class="p-3 bg-slate-950/95 border-t border-white/10 flex items-center justify-between gap-2">
+        <div class="p-3 bg-slate-950/95 border-t border-white/10 flex items-center justify-between">
           <button
             type="button"
             onclick="goToGuestPage(2)"
@@ -125,7 +125,7 @@
           >
             ← Rever Vídeo
           </button>
-          <span id="p3Toast" class="text-xs font-semibold text-amber-300 opacity-0 transition-opacity duration-300">
+          <span id="p3Toast" class="text-xs font-semibold text-amber-300 opacity-0 transition">
             Chave PIX copiada!
           </span>
         </div>
@@ -170,9 +170,8 @@
         <div>
           <h2 class="text-sm font-bold text-indigo-200">Entrega Pronta para Enviar no WhatsApp</h2>
           <p class="text-xs text-slate-300">
-            O link abre direto o convite completo (sem acesso ao painel) e permanece ativo até às <strong>23:59</strong> do dia do evento.
+            Os links gerados com <strong>?convite=...</strong> abrem direto na tela do convidado (sem mostrar o painel de criação) e permanecem ativos até às <strong>23:59</strong> do dia do evento.
           </p>
-          <p id="mediaSizeStatus" class="text-[11px] text-emerald-300 mt-1"></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button
@@ -201,19 +200,19 @@
 
       <div>
         <label for="inviteIntroMessage" class="block text-xs font-medium text-indigo-200 mb-1">
-          Mensagem de envio junto com o link (editável — use <code>{nome}</code> se quiser)
+          Mensagem de envio junto com o link (editável)
         </label>
         <textarea
           id="inviteIntroMessage"
           rows="2"
-          oninput="autoSaveSilent(); syncAll();"
+          oninput="syncAll()"
           class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
         >Você acaba de receber o convite especial, clique no link para abrir.</textarea>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div>
-          <span class="block text-[11px] text-slate-400 mb-1">Link gerado com dados salvos</span>
+          <span class="block text-[11px] text-slate-400 mb-1">Link gerado</span>
           <input
             id="shareUrlOutput"
             type="text"
@@ -247,7 +246,7 @@
                 id="clientName"
                 type="text"
                 placeholder="Ex.: Lucas Gabriel"
-                oninput="autoSaveSilent(); syncAll();"
+                oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
@@ -259,20 +258,20 @@
               <input
                 id="eventDate"
                 type="date"
-                oninput="autoSaveSilent(); syncAll();"
+                oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <div>
               <label for="clientTheme" class="block text-xs font-medium text-slate-300 mb-1">
-                Tema / Estilo Visual
+                Tema / Estilo Visual (Em branco — preencha livremente)
               </label>
               <input
                 id="clientTheme"
                 type="text"
-                placeholder="Ex.: Clássico, Jardim, Infantil"
-                oninput="autoSaveSilent(); syncAll();"
+                placeholder=""
+                oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
@@ -314,7 +313,7 @@
             <div class="flex items-center gap-3 min-w-0">
               <img id="p1ThumbImg" src="" alt="Prévia da Capa" class="w-14 h-20 object-cover rounded-lg border border-white/10 shrink-0" />
               <div class="text-xs text-slate-300 min-w-0">
-                <p class="font-semibold text-amber-300">Capa salva no código da Página 1</p>
+                <p class="font-semibold text-amber-300">Capa carregada na Página 1</p>
                 <p id="p1ThumbSource" class="text-[11px] text-slate-400 break-all"></p>
               </div>
             </div>
@@ -329,7 +328,7 @@
               id="p1CtaText"
               type="text"
               value="Clique aqui"
-              oninput="autoSaveSilent(); syncAll();"
+              oninput="syncAll()"
               class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
             />
           </div>
@@ -418,17 +417,6 @@
             </div>
           </div>
 
-          <div id="p3PreviewThumb" class="hidden flex items-center justify-between gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
-            <div class="flex items-center gap-3 min-w-0">
-              <img id="p3ThumbImg" src="" alt="Prévia da Arte P3" class="w-14 h-20 object-cover rounded-lg border border-white/10 shrink-0" />
-              <div class="text-xs text-slate-300 min-w-0">
-                <p class="font-semibold text-emerald-300">Arte salva no código da Página 3</p>
-                <p id="p3ThumbSource" class="text-[11px] text-slate-400 break-all"></p>
-              </div>
-            </div>
-            <button type="button" onclick="clearMedia('p3')" class="text-[11px] text-rose-300 hover:text-rose-200 px-2 py-1 shrink-0">Limpar</button>
-          </div>
-
           <p class="text-xs text-slate-400">
             Selecione um círculo abaixo (Confirmação de Presença, PIX, Lista de Presentes, Localização) e clique em cima da arte ao lado para posicionar o círculo transparente ali.
           </p>
@@ -478,13 +466,13 @@
         </section>
 
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-white">Convites Salvos</h2>
             <div class="flex items-center gap-1.5">
               <button
                 type="button"
-                onclick="deleteUnnamedProjects()"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
+                onclick="purgeUnnamedProjects()"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
               >
                 Limpar Sem Nome
               </button>
@@ -507,94 +495,51 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'convites_3paginas_v7';
+    const STORAGE_KEY = 'convites_3paginas_v6';
     const DEFAULT_INVITE_MSG = 'Você acaba de receber o convite especial de {nome}! Clique no link abaixo para abrir:';
-    const MAX_HASH_PAYLOAD_CHARS = 180000;
 
     let p1DataUrl = '';
     let p2DataUrl = '';
     let p2FileName = '';
     let p3DataUrl = '';
 
-    function createDefaultHotspots() {
-      return [
-        { id: 'hs-1', label: 'Confirmação de Presença', type: 'whatsapp', value: '', x: 35, y: 50, size: 18 },
-        { id: 'hs-2', label: 'PIX', type: 'pix', value: '', x: 35, y: 62, size: 18 },
-        { id: 'hs-3', label: 'Lista de Presentes', type: 'gift_list', value: '', x: 35, y: 74, size: 18 },
-        { id: 'hs-4', label: 'Localização', type: 'location', value: '', x: 35, y: 86, size: 18 }
-      ];
-    }
-
-    let hotspots = createDefaultHotspots();
+    let hotspots = [
+      { id: 'hs-1', label: 'Confirmação de Presença', type: 'whatsapp', value: '', x: 35, y: 50, size: 22 },
+      { id: 'hs-2', label: 'PIX', type: 'pix', value: '', x: 35, y: 62, size: 22 },
+      { id: 'hs-3', label: 'Lista de Presentes', type: 'gift_list', value: '', x: 35, y: 74, size: 22 },
+      { id: 'hs-4', label: 'Localização', type: 'location', value: '', x: 35, y: 86, size: 22 }
+    ];
     let activeHotspotId = hotspots[0].id;
-    const DELETED_KEY = 'convites_3paginas_deleted_v7';
     let savedProjects = [];
-    let deletedProjectIds = new Set();
     let currentProjectId = null;
-    let isGuestLockedMode = false;
-    let toastTimeout = null;
-
-    function loadDeletedIds() {
-      try {
-        const raw = localStorage.getItem(DELETED_KEY);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return new Set(arr.map(String));
-        }
-      } catch (e) {}
-      return new Set();
-    }
-
-    function persistDeletedIds() {
-      try {
-        localStorage.setItem(DELETED_KEY, JSON.stringify(Array.from(deletedProjectIds)));
-      } catch (e) {}
-    }
-
-    function markDeleted(proj) {
-      if (!proj) return;
-      if (proj.id) deletedProjectIds.add(String(proj.id));
-      if (proj.slug) deletedProjectIds.add('slug:' + sanitizeSlug(proj.slug));
-      if (proj.name) deletedProjectIds.add('slug:' + sanitizeSlug(proj.name));
-      persistDeletedIds();
-    }
-
-    function isMarkedDeleted(proj) {
-      if (!proj) return false;
-      if (proj.id && deletedProjectIds.has(String(proj.id))) return true;
-      const sl = sanitizeSlug(proj.slug || proj.name || '');
-      if (sl && deletedProjectIds.has('slug:' + sl)) return true;
-      return false;
-    }
-
-    deletedProjectIds = loadDeletedIds();
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
 
     function loadInitialProjects() {
-      const keysToTry = [STORAGE_KEY, 'convites_3paginas_v6', 'convites_3paginas_v5'];
-      for (const k of keysToTry) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              return parsed;
-            }
+      try {
+        const rawV6 = localStorage.getItem(STORAGE_KEY);
+        if (rawV6 !== null) {
+          const parsedV6 = JSON.parse(rawV6);
+          if (Array.isArray(parsedV6)) {
+            return parsedV6;
           }
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
+
+      // Migração única da v5 apenas quando ainda não existe registro na v6
+      try {
+        const rawV5 = localStorage.getItem('convites_3paginas_v5');
+        if (rawV5) {
+          const parsedV5 = JSON.parse(rawV5);
+          if (Array.isArray(parsedV5) && parsedV5.length > 0) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsedV5));
+            return parsedV5;
+          }
+        }
+      } catch (e) {}
+
       return [];
     }
 
-    savedProjects = loadInitialProjects().filter((p) => !isMarkedDeleted(p));
+    savedProjects = loadInitialProjects();
 
     function saveStorageSafe(key, value) {
       try {
@@ -607,16 +552,19 @@
 
     function persistProjects() {
       if (!saveStorageSafe(STORAGE_KEY, savedProjects)) {
-        const compact = savedProjects.map((p) => ({
-          ...p,
-          state: p.state ? {
-            ...p.state,
-            v: (p.state.v || '').startsWith('data:video') ? '' : (p.state.v || '')
-          } : undefined
-        }));
+        const compact = savedProjects.map((p) => ({ ...p, p1Data: '', p2Data: '', p3Data: '' }));
         savedProjects = compact;
-        saveStorageSafe(STORAGE_KEY, compact);
+        if (!saveStorageSafe(STORAGE_KEY, compact)) {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+          } catch (e) {}
+        }
       }
+      // Garante que itens removidos não voltem da chave antiga v5
+      try {
+        localStorage.removeItem('convites_3paginas_v5');
+      } catch (e) {}
     }
 
     function formatInviteMessage(rawMsg, clientName) {
@@ -634,19 +582,9 @@
       return base;
     }
 
-    function encodePayload(obj) {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
     function decodePayload(str) {
       try {
-        let b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
         while (b64.length % 4) b64 += '=';
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
@@ -661,12 +599,13 @@
       return String(raw || '')
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[̀-ͯ]/g, '')
         .replace(/[^a-z0-9-]+/g, '-')
         .replace(/^-+|-+$/g, '');
     }
 
-    function compressImageFile(file, maxWidth = 960, quality = 0.78) {
+    // Comprime imagem selecionada do computador para caber bem no armazenamento e funcionar de forma fluida
+    function compressImageFile(file, maxWidth = 1080, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Falha ao ler imagem'));
@@ -702,12 +641,9 @@
         const compressed = await compressImageFile(file);
         if (target === 'p1') {
           p1DataUrl = compressed;
-          document.getElementById('p1ImageUrl').value = '';
         } else {
           p3DataUrl = compressed;
-          document.getElementById('p3ImageUrl').value = '';
         }
-        autoSaveSilent();
         syncAll();
       } catch (err) {
         alert('Não foi possível carregar essa imagem. Tente outro arquivo JPG ou PNG.');
@@ -718,18 +654,20 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       p2FileName = file.name;
-      document.getElementById('p2VideoUrl').value = '';
+      // Cria URL temporária imediata para reprodução local
+      const blobUrl = URL.createObjectURL(file);
+      p2DataUrl = blobUrl;
 
-      const reader = new FileReader();
-      reader.onerror = () => {
-        alert('Não foi possível ler o arquivo de vídeo.');
-      };
-      reader.onload = (e) => {
-        p2DataUrl = e.target.result;
-        autoSaveSilent();
-        syncAll();
-      };
-      reader.readAsDataURL(file);
+      // Para vídeos menores (até ~3.5 MB), também converte em dataURL para salvar junto com o convite no navegador
+      if (file.size <= 3.5 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          p2DataUrl = e.target.result;
+          syncAll();
+        };
+        reader.readAsDataURL(file);
+      }
+      syncAll();
     }
 
     function handleUrlInput(target) {
@@ -743,7 +681,6 @@
       } else if (target === 'p3') {
         if (document.getElementById('p3ImageUrl').value.trim()) p3DataUrl = '';
       }
-      autoSaveSilent();
       syncAll();
     }
 
@@ -762,16 +699,17 @@
         document.getElementById('p3ImageUrl').value = '';
         document.getElementById('p3ImageFile').value = '';
       }
-      autoSaveSilent();
       syncAll();
     }
 
+    // Retorna o horário limite de 23:59:59 do dia do evento no fuso local
     function getEventDeadline(isoDate) {
       if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
       const [y, m, d] = isoDate.split('-').map(Number);
       return new Date(y, m - 1, d, 23, 59, 59, 999);
     }
 
+    // O convite fica ativo até às 23:59:59 do dia do evento
     function isEventExpired(isoDate) {
       const deadline = getEventDeadline(isoDate);
       if (!deadline) return false;
@@ -784,7 +722,7 @@
       return `${d}/${m}/${y}`;
     }
 
-    function getCurrentState(includeMediaData = true) {
+    function getCurrentState() {
       const name = document.getElementById('clientName').value.trim();
       const eventDate = document.getElementById('eventDate').value.trim();
       const theme = document.getElementById('clientTheme').value.trim();
@@ -794,19 +732,15 @@
       const p3Url = document.getElementById('p3ImageUrl').value.trim();
       const msg = document.getElementById('inviteIntroMessage').value.trim() || DEFAULT_INVITE_MSG;
 
-      const resolvedP1 = includeMediaData ? (p1DataUrl || p1Url) : p1Url;
-      const resolvedP2 = includeMediaData ? (p2Url || p2DataUrl) : p2Url;
-      const resolvedP3 = includeMediaData ? (p3DataUrl || p3Url) : p3Url;
-
       return {
         n: name,
         d: eventDate,
         t: theme,
         msg: msg,
-        p1: resolvedP1,
+        p1: p1DataUrl || p1Url,
         cta: p1Cta,
-        v: resolvedP2,
-        p3: resolvedP3,
+        v: p2Url || p2DataUrl,
+        p3: p3DataUrl || p3Url,
         hs: hotspots.map((h) => ({
           l: h.label,
           tp: h.type,
@@ -823,339 +757,274 @@
     }
 
     function buildLinkPayload() {
-      const fullState = getCurrentState(true);
-      const slug = getInviteSlug(fullState);
+      const state = getCurrentState();
+      const slug = getInviteSlug(state);
       const base = window.location.href.split('?')[0].split('#')[0];
-      const encoded = encodePayload(fullState);
-
-      if (encoded.length <= MAX_HASH_PAYLOAD_CHARS) {
-        return `${base}?convite=${encodeURIComponent(slug)}#d=${encoded}`;
-      }
       return `${base}?convite=${encodeURIComponent(slug)}`;
     }
 
     function buildFullMessageWithLink() {
-      const state = getCurrentState(true);
+      const state = getCurrentState();
       const rawMsg = document.getElementById('inviteIntroMessage').value;
       const msg = formatInviteMessage(rawMsg, state.n);
       const link = buildLinkPayload();
-      return `${msg}\n${link}`;
-    }
-
-    function autoSaveSilent() {
-      const state = getCurrentState(true);
-      const hasAnyContent = state.n || state.p1 || state.v || state.p3 || state.hs.some((h) => h.val);
-      if (!hasAnyContent) return;
-
-      const slug = getInviteSlug(state);
-      const id = currentProjectId || `proj-${slug}-${Date.now()}`;
-      currentProjectId = id;
-      deletedProjectIds.delete(String(id));
-      persistDeletedIds();
-
-      const record = {
-        id,
-        slug,
-        name: state.n || 'Convite Especial',
-        eventDate: state.d || '',
-        theme: state.t || '',
-        updatedAt: new Date().toISOString(),
-        state
-      };
-
-      const existingIdx = savedProjects.findIndex((p) => p.id === id || p.slug === slug);
-      if (existingIdx >= 0) {
-        savedProjects[existingIdx] = record;
-      } else {
-        savedProjects.unshift(record);
-      }
-      persistProjects();
-    }
-
-    function updateMediaSizeIndicator(state) {
-      const el = document.getElementById('mediaSizeStatus');
-      const hasP1 = Boolean(state.p1);
-      const hasV = Boolean(state.v);
-      const hasP3 = Boolean(state.p3);
-      const encodedLen = encodePayload(state).length;
-      const approxKb = Math.round((encodedLen * 3) / 4 / 1024);
-
-      const parts = [
-        `Capa: ${hasP1 ? (p1DataUrl ? 'salva no código' : 'URL vinculada') : 'pendente'}`,
-        `Vídeo: ${hasV ? (p2DataUrl ? 'salvo no código' : 'URL vinculada') : 'pendente'}`,
-        `Arte P3: ${hasP3 ? (p3DataUrl ? 'salva no código' : 'URL vinculada') : 'pendente'}`
-      ];
-
-      if (encodedLen > MAX_HASH_PAYLOAD_CHARS) {
-        parts.push(`Pacote ~${approxKb} KB (vídeo pesado: use URL pública ou o arquivo .html para envio completo)`);
-      } else {
-        parts.push(`Pacote embutido ~${approxKb} KB`);
-      }
-      el.textContent = parts.join(' • ');
+      return `${msg}
+${link}`;
     }
 
     function syncAll() {
-      if (isGuestLockedMode) return;
-      const state = getCurrentState(true);
       const link = buildLinkPayload();
       document.getElementById('shareUrlOutput').value = link;
       document.getElementById('fullMessagePreview').value = buildFullMessageWithLink();
-      document.getElementById('pageTitle').textContent = state.n
-        ? `Convite — ${state.n} | convitesconexoesmagia`
-        : 'Convite — convitesconexoesmagia';
 
-      updateMediaSizeIndicator(state);
-
-      // Página 1 thumb
-      const p1ThumbBox = document.getElementById('p1PreviewThumb');
-      if (state.p1) {
-        p1ThumbBox.classList.remove('hidden');
-        document.getElementById('p1ThumbImg').src = state.p1;
-        document.getElementById('p1ThumbSource').textContent = p1DataUrl ? 'Imagem salva no código (Data URL)' : state.p1;
+      const p1Src = p1DataUrl || document.getElementById('p1ImageUrl').value.trim();
+      const p1Box = document.getElementById('p1PreviewThumb');
+      if (p1Src) {
+        document.getElementById('p1ThumbImg').src = p1Src;
+        document.getElementById('p1ThumbSource').textContent = p1DataUrl ? 'Imagem selecionada do computador (otimizada)' : p1Src;
+        p1Box.classList.remove('hidden');
       } else {
-        p1ThumbBox.classList.add('hidden');
-        document.getElementById('p1ThumbImg').removeAttribute('src');
-        document.getElementById('p1ThumbSource').textContent = '';
+        p1Box.classList.add('hidden');
       }
 
-      // Página 2 video preview
+      const p2Src = document.getElementById('p2VideoUrl').value.trim() || p2DataUrl;
       const p2Box = document.getElementById('p2PreviewBox');
-      const adminVid = document.getElementById('adminVideoPreview');
-      const p2Note = document.getElementById('p2VideoNote');
-      if (state.v) {
-        p2Box.classList.remove('hidden');
-        if (adminVid.getAttribute('src') !== state.v) {
-          adminVid.src = state.v;
+      const vidPrev = document.getElementById('adminVideoPreview');
+      if (p2Src) {
+        vidPrev.src = p2Src;
+        let note = `Link do vídeo: ${p2Src}`;
+        if (p2DataUrl) {
+          note = p2DataUrl.startsWith('data:')
+            ? `Vídeo carregado (${p2FileName || 'arquivo local'}) e salvo no projeto.`
+            : `Vídeo carregado (${p2FileName || 'arquivo local'}). Para enviar em outros aparelhos com vídeos grandes, use também a URL do Supabase/Cloudinary.`;
         }
-        p2Note.textContent = p2DataUrl
-          ? `Vídeo salvo no código${p2FileName ? ` (${p2FileName})` : ''}`
-          : `URL vinculada: ${state.v}`;
+        document.getElementById('p2VideoNote').textContent = note;
+        p2Box.classList.remove('hidden');
       } else {
+        vidPrev.removeAttribute('src');
         p2Box.classList.add('hidden');
-        adminVid.removeAttribute('src');
-        adminVid.load();
-        p2Note.textContent = '';
       }
 
-      // Página 3 thumb + stage preview
-      const p3ThumbBox = document.getElementById('p3PreviewThumb');
+      const p3Src = p3DataUrl || document.getElementById('p3ImageUrl').value.trim();
       const stageImg = document.getElementById('editorStageImg');
-      const stagePlaceholder = document.getElementById('editorStagePlaceholder');
-      if (state.p3) {
-        p3ThumbBox.classList.remove('hidden');
-        document.getElementById('p3ThumbImg').src = state.p3;
-        document.getElementById('p3ThumbSource').textContent = p3DataUrl ? 'Arte salva no código (Data URL)' : state.p3;
-        stageImg.src = state.p3;
+      const placeholder = document.getElementById('editorStagePlaceholder');
+      if (p3Src) {
+        stageImg.src = p3Src;
         stageImg.classList.remove('hidden');
-        stagePlaceholder.classList.add('hidden');
+        placeholder.classList.add('hidden');
       } else {
-        p3ThumbBox.classList.add('hidden');
-        document.getElementById('p3ThumbImg').removeAttribute('src');
-        document.getElementById('p3ThumbSource').textContent = '';
-        stageImg.removeAttribute('src');
         stageImg.classList.add('hidden');
-        stagePlaceholder.classList.remove('hidden');
+        placeholder.classList.remove('hidden');
       }
 
       renderHotspotsEditor();
-      renderEditorHotspotsOverlay();
-      renderSavedProjects();
-    }
-
-    function renderHotspotsEditor() {
-      const container = document.getElementById('hotspotsEditorList');
-      if (!hotspots.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum círculo adicionado ainda.</p>';
-        return;
-      }
-
-      container.innerHTML = hotspots.map((h, idx) => {
-        const isActive = h.id === activeHotspotId;
-        return `
-          <div
-            onclick="selectHotspot('${escapeHtml(h.id)}')"
-            class="rounded-xl p-3.5 border transition cursor-pointer space-y-3 ${
-              isActive
-                ? 'bg-emerald-950/35 border-emerald-400/70'
-                : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
-            }"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
-                  isActive ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-300'
-                }">${idx + 1}</span>
-                <span class="text-xs font-semibold text-white">${escapeHtml(h.label || 'Círculo sem título')}</span>
-                <span class="text-[11px] text-slate-400">(${Math.round(h.x)}%, ${Math.round(h.y)}%)</span>
-              </div>
-              <button
-                type="button"
-                onclick="event.stopPropagation(); removeHotspot('${escapeHtml(h.id)}')"
-                class="text-[11px] text-rose-300 hover:text-rose-200 px-2 py-0.5"
-              >
-                Remover
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" onclick="event.stopPropagation()">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Nome do botão</label>
-                <input
-                  type="text"
-                  value="${escapeHtml(h.label)}"
-                  oninput="updateHotspot('${escapeHtml(h.id)}', 'label', this.value)"
-                  class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
-                />
-              </div>
-
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Ação ao tocar</label>
-                <select
-                  onchange="updateHotspot('${escapeHtml(h.id)}', 'type', this.value)"
-                  class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
-                >
-                  <option value="whatsapp" ${h.type === 'whatsapp' ? 'selected' : ''}>WhatsApp (RSVP)</option>
-                  <option value="pix" ${h.type === 'pix' ? 'selected' : ''}>Copiar Chave PIX</option>
-                  <option value="gift_list" ${h.type === 'gift_list' ? 'selected' : ''}>Lista de Presentes (URL)</option>
-                  <option value="location" ${h.type === 'location' ? 'selected' : ''}>Localização / Mapa (URL)</option>
-                  <option value="link" ${h.type === 'link' ? 'selected' : ''}>Outro Link (URL)</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Tamanho do círculo (%)</label>
-                <input
-                  type="range"
-                  min="8"
-                  max="45"
-                  value="${Number(h.size) || 18}"
-                  oninput="updateHotspot('${escapeHtml(h.id)}', 'size', Number(this.value))"
-                  class="w-full accent-emerald-400"
-                />
-              </div>
-            </div>
-
-            <div onclick="event.stopPropagation()">
-              <label class="block text-[11px] text-slate-400 mb-1">
-                ${
-                  h.type === 'pix'
-                    ? 'Chave PIX (será copiada ao clicar)'
-                    : h.type === 'whatsapp'
-                    ? 'Número WhatsApp (ex.: 5531982729394) ou link wa.me'
-                    : 'Link (https://...)'
-                }
-              </label>
-              <input
-                type="text"
-                value="${escapeHtml(h.value)}"
-                placeholder="${
-                  h.type === 'pix'
-                    ? 'Ex.: 123.456.789-00 ou email@pix.com'
-                    : h.type === 'whatsapp'
-                    ? 'Ex.: 5531982729394'
-                    : 'https://...'
-                }"
-                oninput="updateHotspot('${escapeHtml(h.id)}', 'value', this.value)"
-                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
-              />
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderEditorHotspotsOverlay() {
-      const overlay = document.getElementById('editorHotspotsOverlay');
-      overlay.innerHTML = hotspots.map((h, idx) => {
-        const isActive = h.id === activeHotspotId;
-        const sizePx = Math.max(28, (Number(h.size) || 18) * 2.2);
-        return `
-          <div
-            style="left: ${h.x}%; top: ${h.y}%; width: ${sizePx}px; height: ${sizePx}px;"
-            class="-translate-x-1/2 -translate-y-1/2 absolute rounded-full flex items-center justify-center text-[11px] font-bold transition ${
-              isActive
-                ? 'bg-emerald-400/35 border-2 border-emerald-300 text-white shadow-lg'
-                : 'bg-amber-400/20 border border-amber-300/70 text-amber-100'
-            }"
-          >
-            ${idx + 1}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function selectHotspot(id) {
-      activeHotspotId = id;
-      renderHotspotsEditor();
-      renderEditorHotspotsOverlay();
+      renderStageOverlay();
     }
 
     function addHotspot() {
-      const nextNum = hotspots.length + 1;
-      const newHs = {
-        id: `hs-${Date.now()}-${nextNum}`,
-        label: `Botão ${nextNum}`,
-        type: 'link',
+      const id = `hs-${Date.now()}`;
+      hotspots.push({
+        id,
+        label: `Link ${hotspots.length + 1}`,
+        type: 'gift_list',
         value: '',
-        x: 50,
-        y: Math.min(90, 35 + nextNum * 8),
-        size: 18
-      };
-      hotspots.push(newHs);
-      activeHotspotId = newHs.id;
-      autoSaveSilent();
+        x: 38,
+        y: 50,
+        size: 22
+      });
+      activeHotspotId = id;
       syncAll();
-    }
-
-    function updateHotspot(id, field, value) {
-      const target = hotspots.find((h) => h.id === id);
-      if (!target) return;
-      target[field] = value;
-      if (field === 'type' && (!target.label || /^Botão \d+$/.test(target.label))) {
-        const defaults = {
-          whatsapp: 'Confirmação de Presença',
-          pix: 'PIX',
-          gift_list: 'Lista de Presentes',
-          location: 'Localização',
-          link: 'Acessar Link'
-        };
-        target.label = defaults[value] || target.label;
-      }
-      autoSaveSilent();
-      renderHotspotsEditor();
-      renderEditorHotspotsOverlay();
-      document.getElementById('shareUrlOutput').value = buildLinkPayload();
-      document.getElementById('fullMessagePreview').value = buildFullMessageWithLink();
     }
 
     function removeHotspot(id) {
       hotspots = hotspots.filter((h) => h.id !== id);
-      if (!hotspots.length) {
-        hotspots = createDefaultHotspots();
+      if (activeHotspotId === id) {
+        activeHotspotId = hotspots[0] ? hotspots[0].id : null;
       }
-      if (!hotspots.some((h) => h.id === activeHotspotId)) {
-        activeHotspotId = hotspots[0].id;
-      }
-      autoSaveSilent();
       syncAll();
     }
 
+    function getFieldLabelByType(type) {
+      if (type === 'whatsapp') return 'Número WhatsApp';
+      if (type === 'pix') return 'Chave PIX';
+      if (type === 'gift_list') return 'Link da Lista de Presente';
+      if (type === 'location') return 'Link da Localização (Maps / Waze)';
+      return 'Link (URL)';
+    }
+
+    function updateHotspotField(id, field, val) {
+      const item = hotspots.find((h) => h.id === id);
+      if (!item) return;
+      if (field === 'x' || field === 'y') {
+        item[field] = Math.max(0, Math.min(100, Number(val) || 0));
+      } else if (field === 'size') {
+        item[field] = Math.max(6, Math.min(80, Number(val) || 20));
+      } else {
+        if (field === 'type') {
+          const prevDefault = ['Confirmação de Presença', 'PIX', 'Lista de Presentes', 'Localização'];
+          if (!item.label || prevDefault.includes(item.label)) {
+            if (val === 'whatsapp') item.label = 'Confirmação de Presença';
+            else if (val === 'pix') item.label = 'PIX';
+            else if (val === 'gift_list') item.label = 'Lista de Presentes';
+            else if (val === 'location') item.label = 'Localização';
+          }
+        }
+        item[field] = val;
+      }
+      syncAll();
+    }
+
+    function selectActiveHotspot(id) {
+      activeHotspotId = id;
+      renderHotspotsEditor();
+      renderStageOverlay();
+    }
+
     function handleStageClick(event) {
+      if (!activeHotspotId) return;
       const stage = document.getElementById('editorStage');
       const rect = stage.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const xPct = Math.max(4, Math.min(96, ((event.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(4, Math.min(96, ((event.clientY - rect.top) / rect.height) * 100));
+      const clickX = ((event.clientX - rect.left) / rect.width) * 100;
+      const clickY = ((event.clientY - rect.top) / rect.height) * 100;
 
-      const target = hotspots.find((h) => h.id === activeHotspotId) || hotspots[0];
-      if (!target) return;
-      target.x = Number(xPct.toFixed(1));
-      target.y = Number(yPct.toFixed(1));
-      autoSaveSilent();
-      renderHotspotsEditor();
-      renderEditorHotspotsOverlay();
-      document.getElementById('shareUrlOutput').value = buildLinkPayload();
-      document.getElementById('fullMessagePreview').value = buildFullMessageWithLink();
+      const item = hotspots.find((h) => h.id === activeHotspotId);
+      if (!item) return;
+
+      const radius = item.size / 2;
+      item.x = Math.max(0, Math.min(100 - item.size, Math.round(clickX - radius)));
+      item.y = Math.max(0, Math.min(100 - item.size, Math.round(clickY - radius)));
+      syncAll();
+    }
+
+    function renderHotspotsEditor() {
+      const list = document.getElementById('hotspotsEditorList');
+      list.innerHTML = '';
+
+      hotspots.forEach((h) => {
+        const isActive = h.id === activeHotspotId;
+        const box = document.createElement('div');
+        box.className = `rounded-xl border p-3.5 space-y-3 transition ${
+          isActive ? 'bg-emerald-950/30 border-emerald-500' : 'bg-slate-950/70 border-slate-800'
+        }`;
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="selectActiveHotspot('${h.id}')"
+              class="text-xs font-bold ${isActive ? 'text-emerald-300' : 'text-slate-200'} flex items-center gap-1.5"
+            >
+              <span>${isActive ? '⭕ Posicionando círculo:' : '⚪ Selecionar círculo:'}</span>
+              <span>${escapeHtml(h.label || 'Círculo de link')}</span>
+            </button>
+            <button
+              type="button"
+              onclick="removeHotspot('${h.id}')"
+              class="text-xs text-rose-400 hover:text-rose-300 px-2 py-0.5"
+            >
+              Remover
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Função / Rótulo</label>
+              <input
+                type="text"
+                value="${escapeHtml(h.label)}"
+                oninput="updateHotspotField('${h.id}', 'label', this.value)"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Ação ao Clicar</label>
+              <select
+                onchange="updateHotspotField('${h.id}', 'type', this.value)"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+              >
+                <option value="whatsapp" ${h.type === 'whatsapp' ? 'selected' : ''}>Confirmação de Presença (WhatsApp)</option>
+                <option value="pix" ${h.type === 'pix' ? 'selected' : ''}>Copiar Chave PIX</option>
+                <option value="gift_list" ${h.type === 'gift_list' ? 'selected' : ''}>Lista de Presente</option>
+                <option value="location" ${h.type === 'location' ? 'selected' : ''}>Localização</option>
+                <option value="url" ${h.type === 'url' ? 'selected' : ''}>Outro Link Externo</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">
+                ${getFieldLabelByType(h.type)}
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(h.value)}"
+                oninput="updateHotspotField('${h.id}', 'value', this.value)"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <div>
+              <span class="text-slate-400">Esquerda (%)</span>
+              <input type="number" min="0" max="100" value="${h.x}" oninput="updateHotspotField('${h.id}', 'x', this.value)" class="w-full rounded bg-slate-900 border border-slate-700 px-2 py-1 text-white" />
+            </div>
+            <div>
+              <span class="text-slate-400">Topo (%)</span>
+              <input type="number" min="0" max="100" value="${h.y}" oninput="updateHotspotField('${h.id}', 'y', this.value)" class="w-full rounded bg-slate-900 border border-slate-700 px-2 py-1 text-white" />
+            </div>
+            <div>
+              <span class="text-slate-400">Tamanho do Círculo (%)</span>
+              <input type="number" min="6" max="80" value="${h.size}" oninput="updateHotspotField('${h.id}', 'size', this.value)" class="w-full rounded bg-slate-900 border border-slate-700 px-2 py-1 text-white" />
+            </div>
+          </div>
+        `;
+        list.appendChild(box);
+      });
+    }
+
+    function renderStageOverlay() {
+      const overlay = document.getElementById('editorHotspotsOverlay');
+      overlay.innerHTML = '';
+
+      hotspots.forEach((h) => {
+        const isActive = h.id === activeHotspotId;
+        const circle = document.createElement('div');
+        circle.style.left = `${h.x}%`;
+        circle.style.top = `${h.y}%`;
+        circle.style.width = `${h.size}%`;
+        circle.style.aspectRatio = '1 / 1';
+        circle.className = `absolute rounded-full border-2 flex items-center justify-center text-[9px] font-bold px-1 text-center leading-tight ${
+          isActive
+            ? 'border-emerald-300 bg-emerald-400/20 text-white shadow-lg'
+            : 'border-white/75 bg-white/10 text-white/90'
+        }`;
+        circle.textContent = h.label;
+        overlay.appendChild(circle);
+      });
+    }
+
+    function copyInviteMessageWithLink() {
+      const text = buildFullMessageWithLink();
+      navigator.clipboard.writeText(text).then(() => {
+        const lbl = document.getElementById('copyMsgBtnLabel');
+        lbl.textContent = 'Mensagem + Link Copiados!';
+        setTimeout(() => { lbl.textContent = 'Copiar Mensagem + Link'; }, 2200);
+      });
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById('shareUrlOutput');
+      input.select();
+      navigator.clipboard.writeText(input.value).then(() => {
+        const lbl = document.getElementById('copyBtnLabel');
+        lbl.textContent = 'Link Copiado!';
+        setTimeout(() => { lbl.textContent = 'Copiar Só o Link'; }, 2200);
+      });
+    }
+
+    function previewAsGuest() {
+      renderGuestInvite(getCurrentState());
     }
 
     function resetFormBlank() {
@@ -1164,12 +1033,10 @@
       p2DataUrl = '';
       p2FileName = '';
       p3DataUrl = '';
-      hotspots = createDefaultHotspots();
-      activeHotspotId = hotspots[0].id;
-
       document.getElementById('clientName').value = '';
       document.getElementById('eventDate').value = '';
       document.getElementById('clientTheme').value = '';
+      document.getElementById('inviteIntroMessage').value = DEFAULT_INVITE_MSG;
       document.getElementById('p1ImageUrl').value = '';
       document.getElementById('p1ImageFile').value = '';
       document.getElementById('p1CtaText').value = 'Clique aqui';
@@ -1177,85 +1044,111 @@
       document.getElementById('p2VideoFile').value = '';
       document.getElementById('p3ImageUrl').value = '';
       document.getElementById('p3ImageFile').value = '';
-      document.getElementById('inviteIntroMessage').value = DEFAULT_INVITE_MSG;
-
       syncAll();
     }
 
     function saveCurrentProject() {
-      const state = getCurrentState(true);
-      const slug = getInviteSlug(state);
-      const id = currentProjectId || `proj-${slug}`;
-      currentProjectId = id;
+      try {
+        const state = getCurrentState();
+        const safeSlug = getInviteSlug(state);
+        const vUrlInput = document.getElementById('p2VideoUrl').value.trim();
+        const savedVideo = vUrlInput || (p2DataUrl && !p2DataUrl.startsWith('blob:') ? p2DataUrl : '');
 
-      const record = {
-        id,
-        slug,
-        name: state.n || 'Convite sem nome',
-        eventDate: state.d || '',
-        theme: state.t || '',
-        updatedAt: new Date().toISOString(),
-        state
-      };
+        const item = {
+          id: currentProjectId || `proj-${Date.now()}`,
+          slug: safeSlug,
+          name: state.n || 'Convite sem nome',
+          eventDate: state.d || '',
+          theme: state.t || '',
+          msg: state.msg || DEFAULT_INVITE_MSG,
+          p1Url: document.getElementById('p1ImageUrl').value.trim(),
+          p1Data: p1DataUrl || '',
+          cta: state.cta || 'Clique aqui',
+          vUrl: vUrlInput,
+          vData: (p2DataUrl && p2DataUrl.startsWith('data:')) ? p2DataUrl : '',
+          p3Url: document.getElementById('p3ImageUrl').value.trim(),
+          p3Data: p3DataUrl || '',
+          hs: Array.isArray(state.hs) ? state.hs : []
+        };
 
-      const existingIdx = savedProjects.findIndex((p) => p.id === id || p.slug === slug);
-      if (existingIdx >= 0) {
-        savedProjects[existingIdx] = record;
-      } else {
-        savedProjects.unshift(record);
+        if (currentProjectId) {
+          const idx = savedProjects.findIndex((p) => p.id === currentProjectId);
+          if (idx >= 0) savedProjects[idx] = item;
+          else savedProjects.unshift(item);
+        } else {
+          savedProjects.unshift(item);
+          currentProjectId = item.id;
+        }
+
+        const slugState = {
+          ...state,
+          v: savedVideo || state.v || ''
+        };
+
+        if (!saveStorageSafe(`convite_slug_${safeSlug}`, slugState)) {
+          const slugWithoutHeavyMedia = {
+            ...slugState,
+            p1: (slugState.p1 && !slugState.p1.startsWith('data:')) ? slugState.p1 : '',
+            v: (slugState.v && !slugState.v.startsWith('data:') && !slugState.v.startsWith('blob:')) ? slugState.v : '',
+            p3: (slugState.p3 && !slugState.p3.startsWith('data:')) ? slugState.p3 : ''
+          };
+          saveStorageSafe(`convite_slug_${safeSlug}`, slugWithoutHeavyMedia);
+        }
+
+        persistProjects();
+        renderSavedProjects();
+        syncAll();
+        alert('Projeto salvo na lista com sucesso!');
+      } catch (err) {
+        console.error('Erro ao salvar projeto:', err);
+        alert('Não foi possível salvar agora. Verifique se há espaço disponível no navegador.');
       }
-
-      persistProjects();
-      renderSavedProjects();
-      alert('Projeto e mídias salvos na lista!');
     }
 
-    function loadProject(id) {
-      const found = savedProjects.find((p) => p.id === id);
-      if (!found || !found.state) return;
-      const s = found.state;
-      currentProjectId = found.id;
+    function loadSavedProject(id) {
+      const proj = savedProjects.find((p) => p.id === id);
+      if (!proj) return;
+      currentProjectId = proj.id;
+      document.getElementById('clientName').value = proj.name || '';
+      document.getElementById('eventDate').value = proj.eventDate || '';
+      document.getElementById('clientTheme').value = proj.theme || '';
+      document.getElementById('inviteIntroMessage').value = proj.msg || DEFAULT_INVITE_MSG;
+      document.getElementById('p1ImageUrl').value = proj.p1Url || '';
+      p1DataUrl = proj.p1Data || '';
+      document.getElementById('p1CtaText').value = proj.cta || 'Clique aqui';
+      document.getElementById('p2VideoUrl').value = proj.vUrl || '';
+      p2DataUrl = proj.vData || '';
+      p2FileName = proj.vData ? 'Vídeo salvo' : '';
+      document.getElementById('p3ImageUrl').value = proj.p3Url || '';
+      p3DataUrl = proj.p3Data || '';
 
-      document.getElementById('clientName').value = s.n || '';
-      document.getElementById('eventDate').value = s.d || '';
-      document.getElementById('clientTheme').value = s.t || '';
-      document.getElementById('inviteIntroMessage').value = s.msg || DEFAULT_INVITE_MSG;
-      document.getElementById('p1CtaText').value = s.cta || 'Clique aqui';
-
-      p1DataUrl = (s.p1 && s.p1.startsWith('data:')) ? s.p1 : '';
-      document.getElementById('p1ImageUrl').value = (s.p1 && !s.p1.startsWith('data:')) ? s.p1 : '';
-
-      p2DataUrl = (s.v && s.v.startsWith('data:')) ? s.v : '';
-      document.getElementById('p2VideoUrl').value = (s.v && !s.v.startsWith('data:')) ? s.v : '';
-
-      p3DataUrl = (s.p3 && s.p3.startsWith('data:')) ? s.p3 : '';
-      document.getElementById('p3ImageUrl').value = (s.p3 && !s.p3.startsWith('data:')) ? s.p3 : '';
-
-      hotspots = Array.isArray(s.hs) && s.hs.length
-        ? s.hs.map((h, i) => ({
-            id: `hs-loaded-${i}-${Date.now()}`,
-            label: h.l || `Botão ${i + 1}`,
-            type: h.tp || 'link',
-            value: h.val || '',
-            x: Number(h.x) || 50,
-            y: Number(h.y) || 50,
-            size: Number(h.size) || 18
-          }))
-        : createDefaultHotspots();
-      activeHotspotId = hotspots[0].id;
-
+      if (Array.isArray(proj.hs)) {
+        hotspots = proj.hs.map((h, idx) => ({
+          id: `hs-${idx}-${Date.now()}`,
+          label: h.l,
+          type: h.tp,
+          value: h.val,
+          x: h.x,
+          y: h.y,
+          size: h.size || 22
+        }));
+        activeHotspotId = hotspots[0] ? hotspots[0].id : null;
+      }
       syncAll();
+      renderSavedProjects();
     }
 
-    function deleteProject(id) {
-      const target = savedProjects.find((p) => String(p.id) === String(id));
+    function deleteSavedProject(id) {
+      const target = savedProjects.find((p) => p.id === id);
       if (target) {
-        markDeleted(target);
-      } else if (id) {
-        deletedProjectIds.add(String(id));
-        persistDeletedIds();
+        if (target.slug) {
+          try { localStorage.removeItem(`convite_slug_${target.slug}`); } catch (e) {}
+        }
+        if (target.name) {
+          try { localStorage.removeItem(`convite_slug_${sanitizeSlug(target.name)}`); } catch (e) {}
+        }
       }
-      savedProjects = savedProjects.filter((p) => String(p.id) !== String(id));
+      savedProjects = savedProjects.filter((p) => p.id !== id);
       if (currentProjectId === id) {
         currentProjectId = null;
       }
@@ -1263,264 +1156,176 @@
       renderSavedProjects();
     }
 
-    function purgeExpiredProjects() {
-      const before = savedProjects.length;
-      const expiredItems = savedProjects.filter((p) => isEventExpired(p.eventDate));
-      expiredItems.forEach((p) => markDeleted(p));
-      savedProjects = savedProjects.filter((p) => !isEventExpired(p.eventDate));
-      if (currentProjectId && !savedProjects.some((p) => p.id === currentProjectId)) {
-        currentProjectId = null;
-      }
-      persistProjects();
-      renderSavedProjects();
-      alert(`${before - savedProjects.length} convite(s) expirado(s) removido(s).`);
-    }
-
-    function deleteUnnamedProjects() {
-      const unnamed = savedProjects.filter((p) => {
-        const nm = String(p.name || '').trim().toLowerCase();
-        return !nm || nm === 'convite sem nome' || nm === 'convite especial';
-      });
-      if (!unnamed.length) {
-        alert('Não há itens sem nome na lista.');
-        return;
-      }
-      unnamed.forEach((p) => {
-        if (p.id) deletedProjectIds.add(String(p.id));
-        if (p.id === currentProjectId) currentProjectId = null;
-      });
-      persistDeletedIds();
-      savedProjects = savedProjects.filter((p) => {
-        const nm = String(p.name || '').trim().toLowerCase();
-        return nm && nm !== 'convite sem nome' && nm !== 'convite especial';
-      });
-      persistProjects();
-      renderSavedProjects();
-      alert(`${unnamed.length} item(ns) sem nome removido(s).`);
-    }
-
     function renderSavedProjects() {
-      const list = document.getElementById('savedProjectsList');
-      if (!savedProjects.length) {
-        list.innerHTML = '<p class="text-xs text-slate-500">Nenhum convite salvo ainda.</p>';
+      const container = document.getElementById('savedProjectsList');
+      container.innerHTML = '';
+      if (savedProjects.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum projeto salvo ainda.</p>';
         return;
       }
-
-      list.innerHTML = savedProjects.map((p) => {
+      savedProjects.forEach((p) => {
         const expired = isEventExpired(p.eventDate);
-        const dateLabel = p.eventDate ? formatDateBr(p.eventDate) : 'Sem data limite';
-        return `
-          <div class="flex items-center justify-between gap-2 bg-slate-950 border ${
-            expired ? 'border-rose-800/60' : 'border-slate-800'
-          } rounded-xl p-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <p class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</p>
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                  expired ? 'bg-rose-950 text-rose-300' : 'bg-emerald-950 text-emerald-300'
-                }">${expired ? 'Expirado' : 'Ativo'}</span>
-              </div>
-              <p class="text-[11px] text-slate-400 truncate">${escapeHtml(dateLabel)}${p.theme ? ` • ${escapeHtml(p.theme)}` : ''}</p>
+        const dateLabel = formatDateBr(p.eventDate);
+        const statusBadge = expired
+          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-950 border border-rose-700/60 text-rose-300 text-[10px] font-semibold">Passou das 23:59 — pode excluir</span>'
+          : (dateLabel ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-[10px] font-semibold">Válido até 23:59 de ${escapeHtml(dateLabel)}</span>` : '<span class="ml-1.5 text-[10px] text-slate-500">Sem data limite</span>');
+
+        const row = document.createElement('div');
+        row.className = `rounded-xl border p-3 flex items-center justify-between gap-2 ${
+          expired ? 'border-rose-800/70 bg-rose-950/20' : 'border-slate-800 bg-slate-950/70'
+        }`;
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</p>
+              ${statusBadge}
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onclick="loadProject('${escapeHtml(p.id)}')"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200"
-              >
-                Abrir
-              </button>
-              <button
-                type="button"
-                onclick="deleteProject('${escapeHtml(p.id)}')"
-                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-950/60 hover:bg-rose-900 text-rose-200"
-              >
-                Excluir
-              </button>
-            </div>
+            <p class="text-[11px] text-slate-400 truncate">${escapeHtml(p.theme || 'Sem tema')}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="loadSavedProject('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Abrir</button>
+            <button type="button" onclick="deleteSavedProject('${p.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 text-rose-200">✕</button>
           </div>
         `;
-      }).join('');
+        container.appendChild(row);
+      });
     }
 
-    async function copyTextToClipboard(text, btnLabelId, tempText) {
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch (e) {
-        const aux = document.createElement('textarea');
-        aux.value = text;
-        document.body.appendChild(aux);
-        aux.select();
-        document.execCommand('copy');
-        document.body.removeChild(aux);
+    function purgeUnnamedProjects() {
+      const unnamed = savedProjects.filter((p) => !p.name || p.name.trim() === '' || p.name.trim() === 'Convite sem nome');
+      if (unnamed.length === 0) {
+        alert('Não há itens "Convite sem nome" para remover.');
+        return;
       }
-      if (btnLabelId) {
-        const el = document.getElementById(btnLabelId);
-        const orig = el.textContent;
-        el.textContent = tempText;
-        setTimeout(() => { el.textContent = orig; }, 1800);
-      }
-    }
-
-    function copyShareUrl() {
-      autoSaveSilent();
-      copyTextToClipboard(buildLinkPayload(), 'copyBtnLabel', 'Link Copiado!');
-    }
-
-    function copyInviteMessageWithLink() {
-      autoSaveSilent();
-      copyTextToClipboard(buildFullMessageWithLink(), 'copyMsgBtnLabel', 'Mensagem Copiada!');
-    }
-
-    function downloadStandaloneHtml() {
-      autoSaveSilent();
-      const state = getCurrentState(true);
-      const safeName = sanitizeSlug(state.n) || 'convite';
-      const payloadJson = JSON.stringify(state).replace(/</g, '\u003c');
-      const standalone = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Convite — ${escapeHtml(state.n || 'Especial')}</title>
-  <script src="https://cdn.tailwindcss.com"><\/script>
-</head>
-<body class="bg-black text-white min-h-screen flex items-center justify-center">
-  <div id="app" class="w-full max-w-[430px] min-h-screen bg-slate-950 relative overflow-hidden flex flex-col justify-between">
-    <section id="expiredBox" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-      <div class="text-3xl">✨</div>
-      <h1 class="text-2xl font-bold">Convite Encerrado</h1>
-      <p class="text-sm text-slate-300">Este convite ficou disponível até às 23:59 do dia do evento.</p>
-    </section>
-    <section id="pg1" class="relative flex-1 flex flex-col items-center justify-end bg-slate-900">
-      <img id="img1" class="hidden absolute inset-0 w-full h-full object-cover" alt="Capa" />
-      <div id="fb1" class="absolute inset-0 bg-gradient-to-b from-indigo-950 via-slate-900 to-black flex items-center justify-center p-6 text-center">
-        <p id="fb1Title" class="text-2xl font-bold"></p>
-      </div>
-      <div class="relative z-10 w-full p-8 pb-14 bg-gradient-to-t from-black/85 to-transparent flex justify-center">
-        <button id="ctaBtn" type="button" class="px-8 py-4 rounded-full bg-amber-500 text-slate-950 font-bold shadow-xl"></button>
-      </div>
-    </section>
-    <section id="pg2" class="hidden flex-1 flex flex-col justify-between bg-black">
-      <div class="flex-1 flex items-center justify-center">
-        <video id="vid2" controls playsinline class="hidden w-full max-h-[82vh] object-contain"></video>
-        <p id="vidEmpty" class="text-sm text-slate-400 p-6 text-center">Vídeo não vinculado neste arquivo.</p>
-      </div>
-      <div class="p-4 border-t border-white/10 flex gap-3">
-        <button id="back1" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold">← Voltar</button>
-        <button id="next3" type="button" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 text-sm font-bold">Continuar para Informações →</button>
-      </div>
-    </section>
-    <section id="pg3" class="hidden flex-1 flex flex-col justify-between bg-slate-950">
-      <div class="flex-1 flex items-center justify-center p-2">
-        <div class="relative w-full overflow-hidden rounded-2xl bg-slate-900">
-          <img id="img3" class="hidden w-full h-auto block" alt="Informações" />
-          <div id="hsLayer" class="absolute inset-0"></div>
-        </div>
-      </div>
-      <div class="p-3 border-t border-white/10 flex items-center justify-between">
-        <button id="back2" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold">← Rever Vídeo</button>
-        <span id="toast" class="text-xs font-semibold text-amber-300 opacity-0 transition-opacity">Chave PIX copiada!</span>
-      </div>
-    </section>
-  </div>
-  <script>
-    const DATA = ${payloadJson};
-    function isExp(iso) {
-      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
-      const [y, m, d] = iso.split('-').map(Number);
-      return Date.now() > new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
-    }
-    const pg1 = document.getElementById('pg1');
-    const pg2 = document.getElementById('pg2');
-    const pg3 = document.getElementById('pg3');
-    const vid2 = document.getElementById('vid2');
-    if (isExp(DATA.d)) {
-      pg1.classList.add('hidden');
-      document.getElementById('expiredBox').classList.remove('hidden');
-    } else {
-      document.getElementById('fb1Title').textContent = DATA.n || 'Convite Especial';
-      document.getElementById('ctaBtn').textContent = DATA.cta || 'Clique aqui';
-      if (DATA.p1) { const i = document.getElementById('img1'); i.src = DATA.p1; i.classList.remove('hidden'); document.getElementById('fb1').classList.add('hidden'); }
-      if (DATA.v) { vid2.src = DATA.v; vid2.classList.remove('hidden'); document.getElementById('vidEmpty').classList.add('hidden'); }
-      if (DATA.p3) { const i3 = document.getElementById('img3'); i3.src = DATA.p3; i3.classList.remove('hidden'); }
-    }
-    function showPg(n) {
-      pg1.classList.toggle('hidden', n !== 1);
-      pg2.classList.toggle('hidden', n !== 2);
-      pg3.classList.toggle('hidden', n !== 3);
-      if (n !== 2 && !vid2.paused) vid2.pause();
-    }
-    document.getElementById('ctaBtn').onclick = () => showPg(2);
-    document.getElementById('back1').onclick = () => showPg(1);
-    document.getElementById('next3').onclick = () => showPg(3);
-    document.getElementById('back2').onclick = () => showPg(2);
-    const layer = document.getElementById('hsLayer');
-    (DATA.hs || []).forEach((h) => {
-      if (!h.val) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const sz = Math.max(32, (Number(h.size) || 18) * 2.2);
-      btn.style.cssText = 'position:absolute;left:' + h.x + '%;top:' + h.y + '%;width:' + sz + 'px;height:' + sz + 'px;transform:translate(-50%,-50%);border-radius:9999px;background:transparent;cursor:pointer;';
-      btn.title = h.l || '';
-      btn.onclick = () => {
-        if (h.tp === 'pix') {
-          navigator.clipboard?.writeText(h.val);
-          const t = document.getElementById('toast');
-          t.textContent = 'Chave PIX copiada!';
-          t.classList.remove('opacity-0');
-          setTimeout(() => t.classList.add('opacity-0'), 2200);
-        } else if (h.tp === 'whatsapp') {
-          const digits = String(h.val).replace(/\D/g, '');
-          const url = /^https?:\/\//i.test(h.val) ? h.val : 'https://wa.me/' + digits;
-          window.open(url, '_blank', 'noopener,noreferrer');
-        } else {
-          const url = /^https?:\/\//i.test(h.val) ? h.val : 'https://' + h.val;
-          window.open(url, '_blank', 'noopener,noreferrer');
+      if (!confirm(`Remover ${unnamed.length} item(ns) "Convite sem nome"?`)) return;
+      unnamed.forEach((p) => {
+        if (p.slug) {
+          try { localStorage.removeItem(`convite_slug_${p.slug}`); } catch (e) {}
         }
-      };
-      layer.appendChild(btn);
-    });
-  <\/script>
-</body>
-</html>`;
-
-      const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${safeName}.html`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      savedProjects = savedProjects.filter((p) => p.name && p.name.trim() !== '' && p.name.trim() !== 'Convite sem nome');
+      persistProjects();
+      renderSavedProjects();
     }
 
-    function showGuestToast(msg) {
-      const toast = document.getElementById('p3Toast');
-      toast.textContent = msg;
-      toast.classList.remove('opacity-0');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('opacity-0');
-      }, 2200);
-    }
-
-    function triggerHotspotAction(h) {
-      const val = String(h.val || '').trim();
-      if (!val) return;
-      if (h.tp === 'pix') {
-        copyTextToClipboard(val, null, '');
-        showGuestToast('Chave PIX copiada!');
-      } else if (h.tp === 'whatsapp') {
-        const url = /^https?:\/\//i.test(val)
-          ? val
-          : `https://wa.me/${val.replace(/\D/g, '')}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } else {
-        const url = /^https?:\/\//i.test(val) ? val : `https://${val}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
+    function purgeExpiredProjects() {
+      const expiredList = savedProjects.filter((p) => isEventExpired(p.eventDate));
+      if (expiredList.length === 0) {
+        alert('Não há convites expirados (após 23:59 do dia do evento) para excluir.');
+        return;
       }
+      if (!confirm(`Excluir ${expiredList.length} convite(s) que já passaram das 23:59 do dia do evento?`)) return;
+      expiredList.forEach((p) => {
+        if (p.slug) {
+          try { localStorage.removeItem(`convite_slug_${p.slug}`); } catch (e) {}
+        }
+      });
+      savedProjects = savedProjects.filter((p) => !isEventExpired(p.eventDate));
+      persistProjects();
+      renderSavedProjects();
+    }
+
+    function showGuestExpiredScreen(state) {
+      document.getElementById('guestPage1').classList.add('hidden');
+      document.getElementById('guestPage2').classList.add('hidden');
+      document.getElementById('guestPage3').classList.add('hidden');
+      const vid = document.getElementById('p2Video');
+      if (vid && !vid.paused) vid.pause();
+
+      const expiredEl = document.getElementById('guestExpiredScreen');
+      expiredEl.classList.remove('hidden');
+
+      const formattedDate = formatDateBr(state && state.d);
+      document.getElementById('guestExpiredDateInfo').textContent = formattedDate
+        ? `Evento de ${formattedDate} — encerrado às 23:59.`
+        : '';
+    }
+
+    function renderGuestInvite(state) {
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('guestView').classList.remove('hidden');
+
+      updateGuestMetaTitle(state.n, new URLSearchParams(window.location.search).get('convite') || '');
+
+      // Se o convite já passou das 23:59 do dia do evento, exibe tela de encerrado para o convidado
+      if (isEventExpired(state.d)) {
+        showGuestExpiredScreen(state);
+        return;
+      }
+
+      document.getElementById('guestExpiredScreen').classList.add('hidden');
+
+      const p1Img = document.getElementById('p1Image');
+      const p1Fallback = document.getElementById('p1FallbackBg');
+      if (state.p1) {
+        p1Img.src = state.p1;
+        p1Img.classList.remove('hidden');
+        p1Fallback.classList.add('hidden');
+      } else {
+        p1Img.classList.add('hidden');
+        p1Fallback.classList.remove('hidden');
+        document.getElementById('p1FallbackTitle').textContent = state.n || 'Convite Especial';
+      }
+      document.getElementById('p1ButtonText').textContent = state.cta || 'Clique aqui';
+
+      const p2Video = document.getElementById('p2Video');
+      const p2Empty = document.getElementById('p2VideoEmpty');
+      if (state.v) {
+        p2Video.src = state.v;
+        p2Video.classList.remove('hidden');
+        p2Empty.classList.add('hidden');
+      } else {
+        p2Video.classList.add('hidden');
+        p2Empty.classList.remove('hidden');
+      }
+
+      const p3Img = document.getElementById('p3ArtImage');
+      const p3Fallback = document.getElementById('p3FallbackArt');
+      if (state.p3) {
+        p3Img.src = state.p3;
+        p3Img.classList.remove('hidden');
+        p3Fallback.classList.add('hidden');
+      } else {
+        p3Img.classList.add('hidden');
+        p3Fallback.classList.remove('hidden');
+      }
+
+      const layer = document.getElementById('p3HotspotsLayer');
+      layer.innerHTML = '';
+      (state.hs || []).forEach((h) => {
+        const el = document.createElement(h.tp === 'pix' ? 'button' : 'a');
+        el.style.left = `${h.x}%`;
+        el.style.top = `${h.y}%`;
+        el.style.width = `${h.size}%`;
+        el.style.aspectRatio = '1 / 1';
+        el.title = h.l || '';
+        el.className = 'absolute block cursor-pointer rounded-full bg-transparent active:bg-white/20 transition';
+
+        if (h.tp === 'pix') {
+          el.type = 'button';
+          el.onclick = () => {
+            if (!h.val) return;
+            navigator.clipboard.writeText(h.val).then(() => {
+              const toast = document.getElementById('p3Toast');
+              toast.style.opacity = '1';
+              setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+            });
+          };
+        } else if (h.tp === 'whatsapp') {
+          const phone = String(h.val || '').replace(/\D/g, '');
+          el.href = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(`Olá! Confirmo minha presença no convite de ${state.n || ''}.`)}` : '#';
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        } else {
+          el.href = h.val || '#';
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        }
+
+        layer.appendChild(el);
+      });
+
+      goToGuestPage(1);
     }
 
     function goToGuestPage(pageNum) {
@@ -1529,157 +1334,216 @@
       const p3 = document.getElementById('guestPage3');
       const vid = document.getElementById('p2Video');
 
-      p1.classList.toggle('hidden', pageNum !== 1);
-      p2.classList.toggle('hidden', pageNum !== 2);
-      p3.classList.toggle('hidden', pageNum !== 3);
+      p1.classList.add('hidden');
+      p2.classList.add('hidden');
+      p3.classList.add('hidden');
 
-      if (pageNum !== 2 && !vid.paused) {
-        vid.pause();
-      }
-    }
-
-    function renderGuestView(state, lockClientMode = true) {
-      isGuestLockedMode = Boolean(lockClientMode);
-      document.getElementById('adminPanel').classList.add('hidden');
-      document.getElementById('guestView').classList.remove('hidden');
-      document.getElementById('pageTitle').textContent = state.n
-        ? `Convite — ${state.n}`
-        : 'Convite Especial';
-
-      const expiredScreen = document.getElementById('guestExpiredScreen');
-      const p1Sec = document.getElementById('guestPage1');
-      const p2Sec = document.getElementById('guestPage2');
-      const p3Sec = document.getElementById('guestPage3');
-
-      if (isEventExpired(state.d)) {
-        expiredScreen.classList.remove('hidden');
-        p1Sec.classList.add('hidden');
-        p2Sec.classList.add('hidden');
-        p3Sec.classList.add('hidden');
-        const brDate = formatDateBr(state.d);
-        document.getElementById('guestExpiredDateInfo').textContent = brDate
-          ? `Evento realizado em ${brDate}`
-          : '';
-        return;
-      }
-
-      expiredScreen.classList.add('hidden');
-      goToGuestPage(1);
-
-      // Página 1
-      const p1Img = document.getElementById('p1Image');
-      const p1FallbackBg = document.getElementById('p1FallbackBg');
-      const p1FallbackTitle = document.getElementById('p1FallbackTitle');
-      document.getElementById('p1ButtonText').textContent = state.cta || 'Clique aqui';
-
-      if (state.p1) {
-        p1Img.src = state.p1;
-        p1Img.classList.remove('hidden');
-        p1FallbackBg.classList.add('hidden');
-      } else {
-        p1Img.removeAttribute('src');
-        p1Img.classList.add('hidden');
-        p1FallbackBg.classList.remove('hidden');
-        p1FallbackTitle.textContent = state.n || 'Convite Especial';
-      }
-
-      // Página 2
-      const vid = document.getElementById('p2Video');
-      const vidEmpty = document.getElementById('p2VideoEmpty');
-      if (state.v) {
-        vid.src = state.v;
-        vid.classList.remove('hidden');
-        vidEmpty.classList.add('hidden');
-      } else {
-        vid.removeAttribute('src');
-        vid.classList.add('hidden');
-        vidEmpty.classList.remove('hidden');
-      }
-
-      // Página 3
-      const p3Img = document.getElementById('p3ArtImage');
-      const p3Fallback = document.getElementById('p3FallbackArt');
-      const hotspotsLayer = document.getElementById('p3HotspotsLayer');
-      hotspotsLayer.innerHTML = '';
-
-      if (state.p3) {
-        p3Img.src = state.p3;
-        p3Img.classList.remove('hidden');
-        p3Fallback.classList.add('hidden');
-      } else {
-        p3Img.removeAttribute('src');
-        p3Img.classList.add('hidden');
-        p3Fallback.classList.remove('hidden');
-      }
-
-      (state.hs || []).forEach((h) => {
-        if (!h.val) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const sizePx = Math.max(32, (Number(h.size) || 18) * 2.2);
-        btn.style.left = `${h.x}%`;
-        btn.style.top = `${h.y}%`;
-        btn.style.width = `${sizePx}px`;
-        btn.style.height = `${sizePx}px`;
-        btn.className = '-translate-x-1/2 -translate-y-1/2 absolute rounded-full bg-transparent hover:bg-white/10 active:bg-white/20 cursor-pointer focus:outline-none';
-        btn.title = h.l || '';
-        btn.setAttribute('aria-label', h.l || 'Ação do convite');
-        btn.onclick = () => triggerHotspotAction(h);
-        hotspotsLayer.appendChild(btn);
-      });
-    }
-
-    function previewAsGuest() {
-      autoSaveSilent();
-      renderGuestView(getCurrentState(true), false);
-    }
-
-    function resolveInviteFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const conviteSlug = params.get('convite');
-      const legacyPayload = params.get('p');
-
-      const hash = window.location.hash || '';
-      const hashMatch = hash.match(/d=([^&]+)/);
-      const decodedHash = hashMatch ? decodePayload(hashMatch[1]) : null;
-      const decodedLegacy = legacyPayload ? decodePayload(legacyPayload) : null;
-
-      if (decodedHash) {
-        return decodedHash;
-      }
-
-      if (conviteSlug) {
-        const cleanSlug = sanitizeSlug(conviteSlug);
-        const match = savedProjects.find(
-          (p) => sanitizeSlug(p.slug) === cleanSlug || sanitizeSlug(p.name) === cleanSlug
-        );
-        if (match && match.state) {
-          return match.state;
+      if (pageNum === 1) {
+        if (vid && !vid.paused) vid.pause();
+        p1.classList.remove('hidden');
+      } else if (pageNum === 2) {
+        p2.classList.remove('hidden');
+        if (vid && vid.src) {
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
         }
-        return {
-          n: conviteSlug.replace(/-/g, ' '),
-          d: '',
-          p1: '',
-          cta: 'Clique aqui',
-          v: '',
-          p3: '',
-          hs: []
+      } else if (pageNum === 3) {
+        if (vid && !vid.paused) vid.pause();
+        p3.classList.remove('hidden');
+      }
+    }
+
+    function downloadStandaloneHtml() {
+      const state = getCurrentState();
+      const fileName = `${sanitizeSlug(state.n) || 'convite'}.html`;
+      const serialized = JSON.stringify({
+        ...state,
+        v: (state.v && !state.v.startsWith('blob:')) ? state.v : ''
+      }).replace(/<\//g, '<\/');
+
+      const standalone = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convite — ${escapeHtml(state.n || 'Especial')}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    @keyframes pulseGentle { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .animate-pulse-gentle { animation: pulseGentle 2.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-black text-slate-100 min-h-screen flex items-center justify-center p-0 sm:p-4">
+  <main class="w-full max-w-[430px] min-h-screen sm:min-h-[760px] bg-slate-950 sm:rounded-[2rem] sm:border sm:border-white/15 overflow-hidden shadow-2xl relative flex flex-col justify-between">
+    <section id="gexp" class="hidden w-full min-h-screen sm:min-h-[760px] bg-slate-950 flex flex-col items-center justify-center p-8 text-center space-y-3">
+      <h2 class="text-2xl font-bold text-white">Convite Encerrado</h2>
+      <p class="text-sm text-slate-300">Este convite ficou disponível até às 23:59 do dia do evento.</p>
+    </section>
+
+    <section id="gp1" class="relative w-full min-h-screen sm:min-h-[760px] flex flex-col items-center justify-end bg-slate-900">
+      ${state.p1 ? `<img src="${escapeHtml(state.p1)}" alt="Capa" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+      <div class="relative z-10 w-full p-8 pb-14 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col items-center">
+        <button type="button" onclick="showPage(2)" class="animate-pulse-gentle px-8 py-4 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-base shadow-xl">
+          ${escapeHtml(state.cta || 'Clique aqui')}
+        </button>
+      </div>
+    </section>
+
+    <section id="gp2" class="hidden relative w-full min-h-screen sm:min-h-[760px] bg-black flex flex-col justify-between">
+      <div class="flex-1 flex items-center justify-center bg-black">
+        ${(state.v && !state.v.startsWith('blob:')) ? `<video id="gvid" src="${escapeHtml(state.v)}" controls playsinline class="w-full max-h-[82vh] object-contain bg-black"></video>` : '<p class="text-sm text-slate-400">Cole a URL do vídeo MP4 (Supabase/Cloudinary) para reproduzir aqui</p>'}
+      </div>
+      <div class="p-4 bg-slate-950 border-t border-white/10 flex items-center justify-between gap-3">
+        <button type="button" onclick="showPage(1)" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">← Voltar</button>
+        <button type="button" onclick="showPage(3)" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 text-sm font-bold text-white">Continuar →</button>
+      </div>
+    </section>
+
+    <section id="gp3" class="hidden relative w-full min-h-screen sm:min-h-[760px] bg-slate-950 flex flex-col justify-between">
+      <div class="flex-1 flex items-center justify-center p-2">
+        <div class="relative w-full overflow-hidden rounded-2xl">
+          ${state.p3 ? `<img src="${escapeHtml(state.p3)}" alt="Informações" class="w-full h-auto block" />` : ''}
+          <div id="glayer" class="absolute inset-0"></div>
+        </div>
+      </div>
+      <div class="p-3 bg-slate-950 border-t border-white/10 flex items-center justify-between">
+        <button type="button" onclick="showPage(2)" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">← Rever Vídeo</button>
+        <span id="gtoast" class="text-xs font-semibold text-amber-300 opacity-0 transition">Chave PIX copiada!</span>
+      </div>
+    </section>
+  </main>
+  <script>
+    const DATA = ${serialized};
+    if (DATA.d && /^\d{4}-\d{2}-\d{2}$/.test(DATA.d)) {
+      const [y, m, day] = DATA.d.split('-').map(Number);
+      const deadline = new Date(y, m - 1, day, 23, 59, 59, 999);
+      if (Date.now() > deadline.getTime()) {
+        document.getElementById('gexp').classList.remove('hidden');
+        document.getElementById('gp1').classList.add('hidden');
+      }
+    }
+    const layer = document.getElementById('glayer');
+    (DATA.hs || []).forEach((h) => {
+      const el = document.createElement(h.tp === 'pix' ? 'button' : 'a');
+      el.style.left = h.x + '%';
+      el.style.top = h.y + '%';
+      el.style.width = h.size + '%';
+      el.style.aspectRatio = '1 / 1';
+      el.className = 'absolute block cursor-pointer rounded-full bg-transparent active:bg-white/20';
+      if (h.tp === 'pix') {
+        el.type = 'button';
+        el.onclick = () => {
+          if (!h.val) return;
+          navigator.clipboard.writeText(h.val).then(() => {
+            const t = document.getElementById('gtoast');
+            t.style.opacity = '1';
+            setTimeout(() => { t.style.opacity = '0'; }, 2400);
+          });
         };
+      } else if (h.tp === 'whatsapp') {
+        const phone = String(h.val || '').replace(/\D/g, '');
+        el.href = phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Olá! Confirmo minha presença.') : '#';
+        el.target = '_blank';
+      } else {
+        el.href = h.val || '#';
+        el.target = '_blank';
       }
+      layer.appendChild(el);
+    });
+    function showPage(n) {
+      ['gp1','gp2','gp3'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i + 1 !== n));
+      const v = document.getElementById('gvid');
+      if (v) { if (n === 2) { v.currentTime = 0; v.play().catch(()=>{}); } else { v.pause(); } }
+    }
+  <\/script>
+</body>
+</html>`;
 
-      if (decodedLegacy) {
-        return decodedLegacy;
-      }
+      const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
 
-      return null;
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateGuestMetaTitle(name, slug) {
+      const niceName = String(name || '').trim() || (slug ? slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Convite Especial');
+      document.title = `Convite — ${niceName}`;
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', `Convite — ${niceName}`);
     }
 
     (function init() {
-      const incomingState = resolveInviteFromUrl();
-      if (incomingState) {
-        renderGuestView(incomingState, true);
+      const params = new URLSearchParams(window.location.search);
+      const slugParam = params.get('convite');
+      const token = params.get('c');
+
+      if (slugParam || token) {
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('guestView').classList.remove('hidden');
+        updateGuestMetaTitle('', slugParam);
+      }
+
+      if (slugParam) {
+        try {
+          const rawBySlug = localStorage.getItem(`convite_slug_${sanitizeSlug(slugParam)}`);
+          if (rawBySlug) {
+            const parsed = JSON.parse(rawBySlug);
+            updateGuestMetaTitle(parsed.n, slugParam);
+            renderGuestInvite(parsed);
+            return;
+          }
+          const matched = savedProjects.find((p) => (p.slug || sanitizeSlug(p.name)) === sanitizeSlug(slugParam));
+          if (matched) {
+            updateGuestMetaTitle(matched.name, slugParam);
+            renderGuestInvite({
+              n: matched.name,
+              d: matched.eventDate || '',
+              t: matched.theme,
+              msg: matched.msg,
+              p1: matched.p1Data || matched.p1Url || '',
+              cta: matched.cta || 'Clique aqui',
+              v: matched.vUrl || matched.vData || '',
+              p3: matched.p3Data || matched.p3Url || '',
+              hs: matched.hs || []
+            });
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (token) {
+        const payload = decodePayload(token);
+        if (payload) {
+          updateGuestMetaTitle(payload.n, '');
+          renderGuestInvite(payload);
+          return;
+        }
+      }
+
+      if (slugParam || token) {
+        document.getElementById('p1FallbackTitle').textContent = slugParam
+          ? `Convite — ${slugParam.replace(/-/g, ' ')}`
+          : 'Convite Especial';
+        document.getElementById('p1FallbackBg').classList.remove('hidden');
         return;
       }
+
+      document.getElementById('clientTheme').value = '';
+      renderSavedProjects();
       syncAll();
     })();
   </script>
