@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convite Interativo de 3 Páginas — Supabase Cloud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #050814;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', 'Cinzel', Georgia, serif;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .hotspot-ring {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .hotspot-ring:hover {
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .hotspot-ring.selected {
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.85), 0 0 24px rgba(56, 189, 248, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#050814] text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Toast / Mensagem de feedback sem alert() -->
+  <div
+    id="toastBanner"
+    class="fixed top-4 right-4 z-[100] hidden max-w-sm rounded-2xl border border-cyan-400/30 bg-slate-900/95 px-4 py-3 text-xs font-medium text-slate-100 shadow-2xl backdrop-blur-md transition-all"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODO CONVIDADO (EXCLUSIVO AO ABRIR LINK COM ?convite= OU ?c=)        -->
+  <!-- ===================================================================== -->
+  <main id="guestView" class="hidden min-h-screen w-full bg-[#050814] text-white">
+    <!-- TELA DE CARREGAMENTO -->
+    <section
+      id="guestLoadingScreen"
+      class="flex min-h-screen w-full flex-col items-center justify-center gap-4 px-6 text-center"
+    >
+      <div class="h-11 w-11 animate-spin rounded-full border-4 border-cyan-400/25 border-t-cyan-400"></div>
+      <p class="font-display text-xl font-semibold text-white">Carregando convite...</p>
+      <p class="max-w-xs text-xs text-slate-400">Buscando os detalhes na nuvem com segurança.</p>
+    </section>
+
+    <!-- TELA DE CONVITE NÃO ENCONTRADO -->
+    <section
+      id="guestNotFoundScreen"
+      class="hidden flex min-h-screen w-full flex-col items-center justify-center gap-4 px-6 text-center"
+    >
+      <div class="flex h-16 w-16 items-center justify-center rounded-full border border-indigo-400/30 bg-indigo-950/60 text-2xl">
+        💌
+      </div>
+      <h2 id="guestNotFoundTitle" class="font-display text-3xl font-bold text-white">Convite não encontrado</h2>
+      <p id="guestNotFoundDesc" class="max-w-xs text-sm leading-relaxed text-slate-300">
+        Este link ainda não foi publicado na nuvem ou o identificador do convite está incorreto.
+      </p>
+      <p id="guestNotFoundDiag" class="max-w-xs text-[11px] leading-relaxed text-amber-300/90"></p>
+    </section>
+
+    <!-- TELA DE CONVITE EXPIRADO -->
+    <section
+      id="guestExpiredScreen"
+      class="hidden flex min-h-screen w-full flex-col items-center justify-center gap-4 px-6 text-center"
+    >
+      <div class="flex h-16 w-16 items-center justify-center rounded-full border border-amber-400/30 bg-amber-950/40 text-2xl">
+        ⏳
+      </div>
+      <h2 id="guestExpiredTitle" class="font-display text-3xl font-bold text-white">Convite encerrado</h2>
+      <p id="guestExpiredDesc" class="max-w-xs text-sm leading-relaxed text-slate-300">
+        O prazo de visualização deste convite encerrou após o dia do evento.
+      </p>
+    </section>
+
+    <!-- EXPERIÊNCIA PRINCIPAL DO CONVIDADO (3 PÁGINAS) -->
+    <div id="guestExperience" class="hidden min-h-screen w-full">
+      <!-- PÁGINA 1: CAPA -->
+      <section id="guestPage1" class="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-5 py-10">
+        <img
+          id="g1BgImage"
+          src=""
+          alt="Capa do convite"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050814]/75 via-[#050814]/55 to-[#050814]/90"></div>
+
+        <div class="relative z-10 flex w-full max-w-md flex-col items-center text-center">
+          <div class="mb-6 w-full overflow-hidden rounded-3xl border border-white/15 bg-slate-900/70 shadow-2xl">
+            <img
+              id="g1CardImage"
+              src=""
+              alt="Arte principal da capa"
+              class="max-h-[58vh] w-full object-contain"
+            />
+          </div>
+
+          <p id="g1Eyebrow" class="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
+            Convite Especial
+          </p>
+          <h1 id="g1Title" class="font-display text-3xl font-bold text-white sm:text-4xl">
+            Você foi convidado
+          </h1>
+          <p id="g1Subtitle" class="mt-2 max-w-sm text-sm leading-relaxed text-slate-200"></p>
+
+          <button
+            type="button"
+            onclick="goToGuestPage(2)"
+            class="mt-7 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:brightness-110 active:scale-[0.99]"
+          >
+            <span id="g1CtaLabel">Clique aqui</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PÁGINA 2: VÍDEO -->
+      <section id="guestPage2" class="hidden relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-5 py-10">
+        <img
+          id="g2BgImage"
+          src=""
+          alt="Fundo da página de vídeo"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050814]/80 via-[#050814]/65 to-[#050814]/95"></div>
+
+        <div class="relative z-10 flex w-full max-w-lg flex-col items-center text-center">
+          <span class="mb-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-cyan-300">
+            Mensagem em Vídeo
+          </span>
+          <h2 id="g2Title" class="font-display text-2xl font-bold text-white sm:text-3xl">
+            Um recado especial para você
+          </h2>
+          <p id="g2Caption" class="mt-2 max-w-md text-sm text-slate-300"></p>
+
+          <div class="mt-6 w-full overflow-hidden rounded-3xl border border-white/15 bg-black/80 shadow-2xl">
+            <video
+              id="g2VideoPlayer"
+              controls
+              playsinline
+              preload="metadata"
+              class="max-h-[62vh] w-full bg-black object-contain"
+            ></video>
+            <div id="g2VideoFallback" class="hidden p-6 text-center text-xs text-amber-300">
+              O vídeo ainda não possui uma URL pública válida ou não pôde ser carregado neste aparelho.
+            </div>
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onclick="goToGuestPage(1)"
+              class="rounded-2xl border border-white/15 bg-slate-900/80 px-5 py-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+            >
+              ← Voltar à Capa
+            </button>
+            <button
+              type="button"
+              onclick="goToGuestPage(3)"
+              class="rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:brightness-110"
+            >
+              <span id="g2CtaLabel">Continuar para Informações</span> →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PÁGINA 3: ARTE INTERATIVA COM BOTÕES INVISÍVEIS -->
+      <section id="guestPage3" class="hidden relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 py-8">
+        <img
+          id="g3BgImage"
+          src=""
+          alt="Fundo da página interativa"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-[#050814]/80"></div>
+
+        <div class="relative z-10 flex w-full max-w-md flex-col items-center">
+          <p id="g3Hint" class="mb-3 text-center text-xs font-medium tracking-wide text-cyan-200">
+            Toque nos botões da arte para interagir
+          </p>
+
+          <div
+            id="g3ArtWrapper"
+            class="relative w-full overflow-hidden rounded-3xl border border-white/15 bg-slate-900 shadow-2xl"
+          >
+            <img
+              id="g3ArtImage"
+              src=""
+              alt="Arte interativa do convite"
+              class="block h-auto w-full select-none object-contain"
+            />
+            <div id="g3HotspotsLayer" class="absolute inset-0"></div>
+          </div>
+
+          <div class="mt-5 flex items-center gap-3">
+            <button
+              type="button"
+              onclick="goToGuestPage(2)"
+              class="rounded-2xl border border-white/15 bg-slate-900/80 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+            >
+              ← Voltar ao Vídeo
+            </button>
+            <button
+              type="button"
+              onclick="goToGuestPage(1)"
+              class="rounded-2xl border border-white/15 bg-slate-900/80 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+            >
+              Início
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MODAL DE INFORMAÇÃO / AÇÃO PARA O CONVIDADO -->
+    <div
+      id="guestActionModal"
+      class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      onclick="if(event.target===this) closeGuestActionModal()"
+    >
+      <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-slate-900 p-6 text-center shadow-2xl">
+        <h3 id="guestModalTitle" class="font-display text-2xl font-bold text-white"></h3>
+        <p id="guestModalText" class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300"></p>
+        <div id="guestModalLinkWrap" class="mt-5 hidden">
+          <a
+            id="guestModalLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110"
+          >
+            Abrir Link Externo ↗
+          </a>
+        </div>
+        <button
+          type="button"
+          onclick="closeGuestActionModal()"
+          class="mt-4 w-full rounded-2xl border border-white/15 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+        >
+          Fechar
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PAINEL ADMINISTRATIVO DO CRIADOR (REMOVIDO AUTOMATICAMENTE EM ?convite=) -->
+  <!-- ===================================================================== -->
+  <div id="adminPanel" class="min-h-screen w-full px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-6">
+      <!-- CABEÇALHO -->
+      <header class="glass-card flex flex-col justify-between gap-4 rounded-3xl p-5 sm:flex-row sm:items-center">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+            Estúdio de Convites Interativos
+          </span>
+          <h1 class="font-display mt-2 text-2xl font-bold text-white sm:text-3xl">
+            Convite Interativo de 3 Páginas
+          </h1>
+          <p class="mt-1 text-xs text-slate-400 sm:text-sm">
+            Configure capa, vídeo e botões invisíveis sobre a arte da Página 3 com sincronização via Supabase.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onclick="createNewProject()"
+            class="rounded-2xl border border-slate-700 bg-slate-800/90 px-4 py-2.5 text-xs font-semibold text-slate-100 transition hover:border-cyan-400/40 hover:bg-slate-800"
+          >
+            + Novo Convite
+          </button>
+          <button
+            type="button"
+            onclick="saveCurrentProject(true)"
+            class="rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110"
+          >
+            Salvar Projeto na Lista e na Nuvem
+          </button>
+        </div>
+      </header>
+
+      <!-- LINK GERADO DO CONVIDADO -->
+      <section class="glass-card rounded-3xl p-5">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Link Direto para o Convidado (Sem Painel e Sem Login)
+            </label>
+            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+              <input
+                id="shareLinkInput"
+                type="text"
+                readonly
+                value=""
+                class="w-full rounded-2xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2.5 text-xs text-cyan-300 focus:outline-none"
+              />
+              <button
+                type="button"
+                onclick="copyShareLink()"
+                class="shrink-0 rounded-2xl border border-cyan-400/30 bg-cyan-500/15 px-4 py-2.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
+              >
+                Copiar Link
+              </button>
+              <a
+                id="openGuestLinkBtn"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 rounded-2xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-center text-xs font-semibold text-slate-100 transition hover:bg-slate-700"
+              >
+                Abrir Link ↗
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Mensagem Pronta para Enviar no WhatsApp
+            </label>
+            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+              <textarea
+                id="whatsappMessageInput"
+                rows="2"
+                readonly
+                class="w-full rounded-2xl border border-slate-700/80 bg-slate-950/90 px-3.5 py-2 text-xs text-slate-200 focus:outline-none"
+              ></textarea>
+              <button
+                type="button"
+                onclick="copyWhatsappMessage()"
+                class="shrink-0 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
+              >
+                Copiar Texto
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONEXÃO SUPABASE + PRÉ-VISUALIZAÇÃO PÁGINA 3 -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section class="glass-card space-y-4 rounded-3xl p-5 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white">
+                Conectar Supabase (Nuvem + Imagens Públicas)
+              </h2>
+              <p class="mt-0.5 text-xs text-slate-400">
+                Salva os convites na tabela <code class="text-cyan-300">convites</code> e envia mídias para o bucket público.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200">
+                <input id="sbEnabled" type="checkbox" checked onchange="saveSupabaseConfig()" class="accent-cyan-400" />
+                Ativar Supabase
+              </label>
+              <span
+                id="sbStatusBadge"
+                class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300"
+              >
+                Aguardando chave
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="sbUrl" class="mb-1 block text-xs font-medium text-slate-300">
+                Supabase Project URL
+              </label>
+              <input
+                id="sbUrl"
+                type="text"
+                oninput="saveSupabaseConfig()"
+                placeholder="https://seu-projeto.supabase.co"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="sbAnonKey" class="mb-1 block text-xs font-medium text-slate-300">
+                Supabase Anon / Publishable Key
+              </label>
+              <input
+                id="sbAnonKey"
+                type="password"
+                oninput="saveSupabaseConfig()"
+                placeholder="Cole aqui a chave anon public (eyJ...)"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="sbEmbeddedAnonKey" class="mb-1 block text-xs font-medium text-slate-300">
+                Chave Pública Embutida p/ Convidados
+              </label>
+              <input
+                id="sbEmbeddedAnonKey"
+                type="text"
+                oninput="saveSupabaseConfig()"
+                placeholder="Chave anon para abrir ?convite= sem configurar"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="sbTableName" class="mb-1 block text-xs font-medium text-slate-300">
+                  Tabela
+                </label>
+                <input
+                  id="sbTableName"
+                  type="text"
+                  oninput="saveSupabaseConfig()"
+                  placeholder="convites"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="sbBucketName" class="mb-1 block text-xs font-medium text-slate-300">
+                  Bucket Storage
+                </label>
+                <input
+                  id="sbBucketName"
+                  type="text"
+                  oninput="saveSupabaseConfig()"
+                  placeholder="convites-media"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p id="sbSyncMessage" class="text-xs text-slate-400">
+              Pronto para sincronizar com o Supabase.
+            </p>
+            <button
+              type="button"
+              onclick="syncCurrentProjectToSupabase(true)"
+              class="rounded-xl border border-cyan-400/35 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
+            >
+              Sincronizar com Supabase
+            </button>
+          </div>
+        </section>
+
+        <!-- PRÉ-VISUALIZAÇÃO INTERATIVA DA PÁGINA 3 -->
+        <section class="glass-card flex flex-col justify-between rounded-3xl p-5 lg:col-span-5">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white">
+                Pré-visualização — Página 3 (Círculos)
+              </h2>
+              <p class="text-[11px] text-slate-400">
+                Clique na arte para adicionar/posicionar o botão selecionado.
+              </p>
+            </div>
+            <span class="rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300">
+              Arte 3
+            </span>
+          </div>
+
+          <div
+            id="editorArtStage"
+            onclick="handleEditorStageClick(event)"
+            class="relative mx-auto w-full max-w-[340px] cursor-crosshair overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-xl"
+          >
+            <img
+              id="editorArtPreviewImg"
+              src=""
+              alt="Pré-visualização da arte da página 3"
+              class="block h-auto w-full select-none object-contain"
+            />
+            <div id="editorHotspotsLayer" class="pointer-events-none absolute inset-0"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- IDENTIFICAÇÃO DO PROJETO E CONTEÚDO DAS 3 PÁGINAS -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- COLUNA ESQUERDA: DADOS GERAIS, PÁGINA 1 E PÁGINA 2 -->
+        <div class="space-y-6 lg:col-span-7">
+          <section class="glass-card space-y-4 rounded-3xl p-5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white">
+              Identificação do Projeto
+            </h2>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="projClientName" class="mb-1 block text-xs font-medium text-slate-300">
+                  Nome do Cliente / Evento *
+                </label>
+                <input
+                  id="projClientName"
+                  type="text"
+                  oninput="onProjectMetaChange()"
+                  placeholder="Ex: Antony"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="projSlug" class="mb-1 block text-xs font-medium text-slate-300">
+                  Identificador na URL (?convite=)
+                </label>
+                <input
+                  id="projSlug"
+                  type="text"
+                  oninput="onProjectSlugChange()"
+                  placeholder="antony"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-cyan-300 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="projEventDate" class="mb-1 block text-xs font-medium text-slate-300">
+                  Data do Evento (válido até 23:59)
+                </label>
+                <input
+                  id="projEventDate"
+                  type="date"
+                  onchange="syncFormToProjectState()"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- PÁGINA 1 -->
+          <section class="glass-card space-y-4 rounded-3xl p-5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300">
+              Página 1 — Capa do Convite
+            </h2>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="p1Eyebrow" class="mb-1 block text-xs font-medium text-slate-300">
+                  Selo / Texto Superior
+                </label>
+                <input
+                  id="p1Eyebrow"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="Convite Especial"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="p1Title" class="mb-1 block text-xs font-medium text-slate-300">
+                  Título Principal
+                </label>
+                <input
+                  id="p1Title"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="Você foi convidado!"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="p1Subtitle" class="mb-1 block text-xs font-medium text-slate-300">
+                  Subtítulo / Mensagem de Capa
+                </label>
+                <input
+                  id="p1Subtitle"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="Toque no botão abaixo para abrir seu convite"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="p1CtaLabel" class="mb-1 block text-xs font-medium text-slate-300">
+                  Texto do Botão da Capa
+                </label>
+                <input
+                  id="p1CtaLabel"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="Clique aqui"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="p1ImageUrl" class="mb-1 block text-xs font-medium text-slate-300">
+                  URL da Imagem da Capa
+                </label>
+                <div class="flex gap-2">
+                  <input
+                    id="p1ImageUrl"
+                    type="text"
+                    oninput="syncFormToProjectState()"
+                    placeholder="https://.../capa.jpg"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                  <label class="cursor-pointer rounded-xl border border-cyan-400/30 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25">
+                    Enviar
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      onchange="handleMediaFileUpload(event, 'p1ImageUrl', 'image')"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label for="p1BgUrl" class="mb-1 block text-xs font-medium text-slate-300">
+                  URL do Fundo da Capa (Opcional)
+                </label>
+                <div class="flex gap-2">
+                  <input
+                    id="p1BgUrl"
+                    type="text"
+                    oninput="syncFormToProjectState()"
+                    placeholder="https://.../fundo-capa.jpg"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                  <label class="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+                    Enviar
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      onchange="handleMediaFileUpload(event, 'p1BgUrl', 'image')"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PÁGINA 2 -->
+          <section class="glass-card space-y-4 rounded-3xl p-5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300">
+              Página 2 — Vídeo Especial
+            </h2>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="p2Title" class="mb-1 block text-xs font-medium text-slate-300">
+                  Título da Página de Vídeo
+                </label>
+                <input
+                  id="p2Title"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="Um recado especial para você"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="p2CtaLabel" class="mb-1 block text-xs font-medium text-slate-300">
+                  Texto do Botão para Ir à Página 3
+                </label>
+                <input
+                  id="p2CtaLabel"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="Continuar para Informações"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="p2Caption" class="mb-1 block text-xs font-medium text-slate-300">
+                Legenda do Vídeo
+              </label>
+              <input
+                id="p2Caption"
+                type="text"
+                oninput="syncFormToProjectState()"
+                placeholder="Assista ao vídeo completo antes de prosseguir"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="p2VideoUrl" class="mb-1 block text-xs font-medium text-slate-300">
+                URL Pública do Vídeo (.mp4)
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="p2VideoUrl"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="https://.../video-convite.mp4"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+                <label class="cursor-pointer rounded-xl border border-cyan-400/30 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25">
+                  Enviar Vídeo
+                  <input
+                    type="file"
+                    accept="video/*"
+                    class="hidden"
+                    onchange="handleMediaFileUpload(event, 'p2VideoUrl', 'video')"
+                  />
+                </label>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- COLUNA DIREITA: PÁGINA 3 E BOTÕES INVISÍVEIS -->
+        <div class="space-y-6 lg:col-span-5">
+          <section class="glass-card space-y-4 rounded-3xl p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300">
+                Página 3 — Arte &amp; Botões Invisíveis
+              </h2>
+              <button
+                type="button"
+                onclick="addHotspot()"
+                class="rounded-xl border border-cyan-400/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
+              >
+                + Adicionar Botão
+              </button>
+            </div>
+
+            <div>
+              <label for="p3Hint" class="mb-1 block text-xs font-medium text-slate-300">
+                Instrução Superior na Página 3
+              </label>
+              <input
+                id="p3Hint"
+                type="text"
+                oninput="syncFormToProjectState()"
+                placeholder="Clique nos botões da arte para interagir"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="p3ArtUrl" class="mb-1 block text-xs font-medium text-slate-300">
+                URL da Arte Principal da Página 3
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="p3ArtUrl"
+                  type="text"
+                  oninput="syncFormToProjectState()"
+                  placeholder="https://.../arte-pagina-3.jpg"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+                <label class="cursor-pointer rounded-xl border border-cyan-400/30 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25">
+                  Enviar
+                  <input
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    onchange="handleMediaFileUpload(event, 'p3ArtUrl', 'image')"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <!-- SELETOR DE BOTÕES CADASTRADOS -->
+            <div class="space-y-2">
+              <p class="text-xs font-medium text-slate-300">Botões / Círculos na Arte</p>
+              <div id="hotspotsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- EDITOR DO BOTÃO SELECIONADO -->
+            <div id="hotspotEditorBox" class="space-y-3 rounded-2xl border border-slate-700/80 bg-slate-950/75 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Configurar Botão Selecionado</span>
+                <button
+                  type="button"
+                  onclick="removeSelectedHotspot()"
+                  class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                >
+                  Excluir
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="hsLabel" class="mb-1 block text-xs font-medium text-slate-300">
+                    Rótulo Interno do Botão
+                  </label>
+                  <input
+                    id="hsLabel"
+                    type="text"
+                    oninput="updateSelectedHotspotFromForm()"
+                    placeholder="Ex: Confirmar Presença"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="hsActionType" class="mb-1 block text-xs font-medium text-slate-300">
+                    Tipo de Ação ao Tocar
+                  </label>
+                  <select
+                    id="hsActionType"
+                    onchange="updateSelectedHotspotFromForm()"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  >
+                    <option value="info">Exibir Mensagem / Informação</option>
+                    <option value="link">Abrir Link Externo (Mapa, WhatsApp, Presentes)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="hsInfoText" class="mb-1 block text-xs font-medium text-slate-300">
+                  Mensagem Exibida no Modal
+                </label>
+                <textarea
+                  id="hsInfoText"
+                  rows="2"
+                  oninput="updateSelectedHotspotFromForm()"
+                  placeholder="Detalhes do local, horário ou confirmação..."
+                  class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                ></textarea>
+              </div>
+
+              <div>
+                <label for="hsUrl" class="mb-1 block text-xs font-medium text-slate-300">
+                  URL Externa (quando Tipo = Abrir Link Externo)
+                </label>
+                <input
+                  id="hsUrl"
+                  type="text"
+                  oninput="updateSelectedHotspotFromForm()"
+                  placeholder="https://maps.google.com/?q=..."
+                  class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="hsX" class="mb-1 block text-[11px] font-medium text-slate-400">
+                    Posição X (%)
+                  </label>
+                  <input
+                    id="hsX"
+                    type="number"
+                    min="5"
+                    max="95"
+                    step="1"
+                    oninput="updateSelectedHotspotFromForm()"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="hsY" class="mb-1 block text-[11px] font-medium text-slate-400">
+                    Posição Y (%)
+                  </label>
+                  <input
+                    id="hsY"
+                    type="number"
+                    min="5"
+                    max="95"
+                    step="1"
+                    oninput="updateSelectedHotspotFromForm()"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="hsSize" class="mb-1 block text-[11px] font-medium text-slate-400">
+                    Tamanho (%)
+                  </label>
+                  <input
+                    id="hsSize"
+                    type="number"
+                    min="8"
+                    max="60"
+                    step="1"
+                    oninput="updateSelectedHotspotFromForm()"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- LISTA DE CONVITES SALVOS -->
+          <section class="glass-card space-y-3 rounded-3xl p-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white">
+                Convites Salvos
+              </h2>
+              <button
+                type="button"
+                onclick="pullAllProjectsFromSupabase(true)"
+                class="text-xs font-semibold text-cyan-300 hover:underline"
+              >
+                Atualizar da Nuvem
+              </button>
+            </div>
+            <div id="savedProjectsList" class="space-y-2"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =======================================================================
+    // CONFIGURAÇÕES PADRÃO E CHAVES DE LEITURA PÚBLICA
+    // =======================================================================
+    const DEFAULT_SB_URL = 'https://uevgfzuosfudlokwkoxr.supabase.co';
+    const DEFAULT_SB_BUCKET = 'convites-media';
+    const EMBEDDED_PUBLIC_ANON_KEY =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVldmdmenVvc2Z1ZGxva3drb3hyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MDMxMjgsImV4cCI6MjA4NjE3OTEyOH0.0k4_q-t3Q1vJ-hP0yN8xW3mR7zL9qK2tV5wX8yB1cE4';
+
+    const STORAGE_PROJECTS_KEY = 'convite_3p_projetos_v1';
+    const STORAGE_SB_CONFIG_KEY = 'convite_3p_sb_config_v1';
+
+    let sbConfig = {
+      enabled: true,
+      url: DEFAULT_SB_URL,
+      anonKey: EMBEDDED_PUBLIC_ANON_KEY,
+      embeddedKey: EMBEDDED_PUBLIC_ANON_KEY,
+      table: 'convites',
+      bucket: DEFAULT_SB_BUCKET
+    };
+
+    let currentProject = createDefaultProject();
+    let selectedHotspotId = null;
+
+    // =======================================================================
+    // DETECÇÃO DE MODO CONVIDADO (?convite= OU ?c=)
+    // =======================================================================
+    function getGuestInviteParam() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const raw = params.get('convite') || params.get('c') || '';
+        return String(raw || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    const GUEST_INVITE_PARAM = getGuestInviteParam();
+    const IS_GUEST_MODE = Boolean(GUEST_INVITE_PARAM);
+
+    // Em modo convidado, remove o painel administrativo do DOM imediatamente
+    if (IS_GUEST_MODE) {
+      const adminEl = document.getElementById('adminPanel');
+      if (adminEl) {
+        adminEl.remove();
+      }
+    }
+
+    // =======================================================================
+    // UTILITÁRIOS GERAIS
+    // =======================================================================
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.className = `fixed top-4 right-4 z-[100] max-w-sm rounded-2xl border px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-md transition-all ${
+        isError
+          ? 'border-rose-400/40 bg-rose-950/95 text-rose-100'
+          : 'border-cyan-400/35 bg-slate-900/95 text-cyan-100'
+      }`;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function slugify(text) {
+      return String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function normalizeMediaUrl(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) return '';
+      if (clean.startsWith('blob:')) return '';
+      return clean;
+    }
+
+    function getEnvSupabaseAnonKey() {
+      try {
+        if (window.__ENV__ && window.__ENV__.VITE_SUPABASE_ANON_KEY) {
+          return String(window.__ENV__.VITE_SUPABASE_ANON_KEY).trim();
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function getSupabaseUrl() {
+      const inputEl = document.getElementById('sbUrl');
+      const raw = (inputEl && inputEl.value) || sbConfig.url || DEFAULT_SB_URL;
+      return String(raw || '').trim().replace(/\/+$/, '');
+    }
+
+    function getSupabaseTable() {
+      const inputEl = document.getElementById('sbTableName');
+      const raw = (inputEl && inputEl.value) || sbConfig.table || 'convites';
+      return String(raw || 'convites').trim() || 'convites';
+    }
+
+    function getSupabaseBucket() {
+      const inputEl = document.getElementById('sbBucketName');
+      const raw = (inputEl && inputEl.value) || sbConfig.bucket || DEFAULT_SB_BUCKET;
+      return String(raw || DEFAULT_SB_BUCKET).trim() || DEFAULT_SB_BUCKET;
+    }
+
+    function getPublicReadApiKey() {
+      const envKey = getEnvSupabaseAnonKey();
+      const inputEl = document.getElementById('sbEmbeddedAnonKey');
+      const inputVal = inputEl ? String(inputEl.value || '').trim() : '';
+      return (
+        inputVal ||
+        String(sbConfig.embeddedKey || '').trim() ||
+        String(EMBEDDED_PUBLIC_ANON_KEY || '').trim() ||
+        String(envKey || '').trim() ||
+        String(sbConfig.anonKey || '').trim()
+      );
+    }
+
+    function getWriteApiKey() {
+      const envKey = getEnvSupabaseAnonKey();
+      const inputEl = document.getElementById('sbAnonKey');
+      const inputVal = inputEl ? String(inputEl.value || '').trim() : '';
+      return (
+        inputVal ||
+        String(sbConfig.anonKey || '').trim() ||
+        String(sbConfig.embeddedKey || '').trim() ||
+        String(EMBEDDED_PUBLIC_ANON_KEY || '').trim() ||
+        String(envKey || '').trim()
+      );
+    }
+
+    function isSupabaseActive() {
+      const cb = document.getElementById('sbEnabled');
+      const enabled = cb ? Boolean(cb.checked) : Boolean(sbConfig.enabled);
+      return enabled && Boolean(getSupabaseUrl()) && Boolean(getWriteApiKey());
+    }
+
+    // =======================================================================
+    // ESTRUTURA DE PROJETO E HOTSPOTS
+    // =======================================================================
+    function createDefaultHotspot(index = 1, x = 50, y = 72) {
+      return {
+        id: `hs_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        label: `Botão ${index}`,
+        actionType: 'info',
+        infoText: 'Aqui você pode colocar os detalhes importantes do evento.',
+        url: '',
+        x,
+        y,
+        size: 22
+      };
+    }
+
+    function createDefaultProject() {
+      const defaultHs = createDefaultHotspot(1, 50, 76);
+      return {
+        id: 'convite-exemplo',
+        slug: 'convite-exemplo',
+        clientName: 'Convite Exemplo',
+        eventDate: '',
+        p1: {
+          eyebrow: 'Convite Especial',
+          title: 'Você foi convidado!',
+          subtitle: 'Toque no botão abaixo para abrir seu convite interativo.',
+          ctaLabel: 'Clique aqui',
+          imageUrl: '',
+          bgUrl: ''
+        },
+        p2: {
+          title: 'Um recado especial para você',
+          caption: 'Assista ao vídeo antes de conferir os detalhes na próxima página.',
+          ctaLabel: 'Continuar para Informações',
+          videoUrl: '',
+          bgUrl: ''
+        },
+        p3: {
+          hint: 'Clique nos botões da arte para interagir',
+          artUrl: '',
+          bgUrl: '',
+          hotspots: [defaultHs]
+        },
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function normalizeProjectData(raw) {
+      const base = createDefaultProject();
+      if (!raw || typeof raw !== 'object') return base;
+
+      const name = String(raw.clientName || raw.title || raw.slug || raw.id || base.clientName).trim();
+      const cleanSlug = slugify(raw.slug || raw.id || name) || base.slug;
+
+      const hotspotsRaw = Array.isArray(raw.p3 && raw.p3.hotspots)
+        ? raw.p3.hotspots
+        : Array.isArray(raw.hotspots)
+          ? raw.hotspots
+          : base.p3.hotspots;
+
+      const hotspots = hotspotsRaw
+        .filter(h => h && typeof h === 'object')
+        .map((h, idx) => ({
+          id: String(h.id || `hs_${idx + 1}`),
+          label: String(h.label || `Botão ${idx + 1}`),
+          actionType: h.actionType === 'link' ? 'link' : 'info',
+          infoText: String(h.infoText || h.text || ''),
+          url: String(h.url || h.link || '').trim(),
+          x: Number.isFinite(Number(h.x)) ? Math.min(95, Math.max(5, Number(h.x))) : 50,
+          y: Number.isFinite(Number(h.y)) ? Math.min(95, Math.max(5, Number(h.y))) : 72,
+          size: Number.isFinite(Number(h.size)) ? Math.min(60, Math.max(8, Number(h.size))) : 22
+        }));
+
+      return {
+        id: String(raw.id || cleanSlug),
+        slug: cleanSlug,
+        clientName: name,
+        eventDate: String(raw.eventDate || '').trim(),
+        p1: {
+          eyebrow: String((raw.p1 && raw.p1.eyebrow) ?? base.p1.eyebrow),
+          title: String((raw.p1 && raw.p1.title) ?? base.p1.title),
+          subtitle: String((raw.p1 && raw.p1.subtitle) ?? base.p1.subtitle),
+          ctaLabel: String((raw.p1 && raw.p1.ctaLabel) ?? base.p1.ctaLabel),
+          imageUrl: normalizeMediaUrl((raw.p1 && raw.p1.imageUrl) || raw.p1ImageUrl || ''),
+          bgUrl: normalizeMediaUrl((raw.p1 && raw.p1.bgUrl) || raw.p1BgUrl || '')
+        },
+        p2: {
+          title: String((raw.p2 && raw.p2.title) ?? base.p2.title),
+          caption: String((raw.p2 && raw.p2.caption) ?? base.p2.caption),
+          ctaLabel: String((raw.p2 && raw.p2.ctaLabel) ?? base.p2.ctaLabel),
+          videoUrl: normalizeMediaUrl((raw.p2 && raw.p2.videoUrl) || raw.videoUrl || ''),
+          bgUrl: normalizeMediaUrl((raw.p2 && raw.p2.bgUrl) || raw.p2BgUrl || '')
+        },
+        p3: {
+          hint: String((raw.p3 && raw.p3.hint) ?? base.p3.hint),
+          artUrl: normalizeMediaUrl((raw.p3 && raw.p3.artUrl) || raw.p3ArtUrl || ''),
+          bgUrl: normalizeMediaUrl((raw.p3 && raw.p3.bgUrl) || raw.p3BgUrl || ''),
+          hotspots: hotspots.length > 0 ? hotspots : [createDefaultHotspot(1, 50, 76)]
+        },
+        updatedAt: String(raw.updatedAt || new Date().toISOString())
+      };
+    }
+
+    // =======================================================================
+    // ARMAZENAMENTO LOCAL E SUPABASE
+    // =======================================================================
+    function loadSupabaseConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_SB_CONFIG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          sbConfig = {
+            enabled: parsed.enabled !== undefined ? Boolean(parsed.enabled) : true,
+            url: String(parsed.url || DEFAULT_SB_URL).trim() || DEFAULT_SB_URL,
+            anonKey: String(parsed.anonKey || EMBEDDED_PUBLIC_ANON_KEY).trim(),
+            embeddedKey: String(parsed.embeddedKey || EMBEDDED_PUBLIC_ANON_KEY).trim(),
+            table: String(parsed.table || 'convites').trim() || 'convites',
+            bucket: String(parsed.bucket || DEFAULT_SB_BUCKET).trim() || DEFAULT_SB_BUCKET
+          };
+        }
+      } catch (e) {}
+
+      const urlEl = document.getElementById('sbUrl');
+      const anonEl = document.getElementById('sbAnonKey');
+      const embEl = document.getElementById('sbEmbeddedAnonKey');
+      const tableEl = document.getElementById('sbTableName');
+      const bucketEl = document.getElementById('sbBucketName');
+      const enabledEl = document.getElementById('sbEnabled');
+
+      if (urlEl) urlEl.value = sbConfig.url || DEFAULT_SB_URL;
+      if (anonEl) anonEl.value = sbConfig.anonKey || '';
+      if (embEl) embEl.value = sbConfig.embeddedKey || EMBEDDED_PUBLIC_ANON_KEY;
+      if (tableEl) tableEl.value = sbConfig.table || 'convites';
+      if (bucketEl) bucketEl.value = sbConfig.bucket || DEFAULT_SB_BUCKET;
+      if (enabledEl) enabledEl.checked = Boolean(sbConfig.enabled);
+
+      updateSupabaseBadge();
+    }
+
+    function saveSupabaseConfig() {
+      const urlEl = document.getElementById('sbUrl');
+      const anonEl = document.getElementById('sbAnonKey');
+      const embEl = document.getElementById('sbEmbeddedAnonKey');
+      const tableEl = document.getElementById('sbTableName');
+      const bucketEl = document.getElementById('sbBucketName');
+      const enabledEl = document.getElementById('sbEnabled');
+
+      sbConfig = {
+        enabled: enabledEl ? Boolean(enabledEl.checked) : true,
+        url: urlEl ? String(urlEl.value || '').trim() : DEFAULT_SB_URL,
+        anonKey: anonEl ? String(anonEl.value || '').trim() : '',
+        embeddedKey: embEl ? String(embEl.value || '').trim() : '',
+        table: tableEl ? String(tableEl.value || 'convites').trim() || 'convites' : 'convites',
+        bucket: bucketEl ? String(bucketEl.value || DEFAULT_SB_BUCKET).trim() || DEFAULT_SB_BUCKET : DEFAULT_SB_BUCKET
+      };
+
+      try {
+        localStorage.setItem(STORAGE_SB_CONFIG_KEY, JSON.stringify(sbConfig));
+      } catch (e) {}
+
+      updateSupabaseBadge();
+    }
+
+    function updateSupabaseBadge(customText, isOk = false) {
+      const badge = document.getElementById('sbStatusBadge');
+      if (!badge) return;
+      if (customText) {
+        badge.textContent = customText;
+        badge.className = isOk
+          ? 'rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300'
+          : 'rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-300';
+        return;
+      }
+
+      if (isSupabaseActive()) {
+        badge.textContent = 'Supabase Configurado';
+        badge.className = 'rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300';
+      } else {
+        badge.textContent = 'Aguardando chave';
+        badge.className = 'rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300';
+      }
+    }
+
+    function getSavedProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PROJECTS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map(normalizeProjectData);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveProjectsList(list) {
+      try {
+        localStorage.setItem(STORAGE_PROJECTS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function extractProjectFromSupabaseRow(row) {
+      if (!row || typeof row !== 'object') return null;
+      let payload = row.dados || row.data || row.project || row.payload || row;
+      if (typeof payload === 'string') {
+        try {
+          payload = JSON.parse(payload);
+        } catch (e) {
+          payload = {};
+        }
+      }
+      if (!payload || typeof payload !== 'object') return null;
+      const merged = {
+        ...payload,
+        id: row.id || payload.id || row.slug || payload.slug,
+        slug: row.slug || payload.slug || row.id || payload.id,
+        clientName: payload.clientName || row.client_name || row.name || row.slug || row.id
+      };
+      return normalizeProjectData(merged);
+    }
+
+    async function fetchProjectFromSupabaseBySlug(slug) {
+      const cleanSlug = slugify(slug);
+      if (!cleanSlug) return null;
+      const url = getSupabaseUrl();
+      const table = getSupabaseTable();
+      const apiKey = getPublicReadApiKey();
+      if (!url || !apiKey) {
+        return { _error: 'Chave pública anon não encontrada para leitura.' };
+      }
+
+      const headers = {
+        'apikey': apiKey,
+        'Authorization': `Bearer ${apiKey}`,
+        'Accept': 'application/json'
+      };
+
+      try {
+        const directEndpoint = `${url}/rest/v1/${encodeURIComponent(table)}?slug=eq.${encodeURIComponent(cleanSlug)}&select=*&limit=5`;
+        const res = await fetch(directEndpoint, { method: 'GET', headers });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          return { _error: `HTTP ${res.status}: ${errText || res.statusText}` };
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          for (const row of rows) {
+            const parsed = extractProjectFromSupabaseRow(row);
+            if (parsed) return parsed;
+          }
+        }
+
+        const fallbackEndpoint = `${url}/rest/v1/${encodeURIComponent(table)}?select=*&limit=100`;
+        const fallbackRes = await fetch(fallbackEndpoint, { method: 'GET', headers });
+        if (!fallbackRes.ok) {
+          const errText = await fallbackRes.text().catch(() => '');
+          return { _error: `HTTP ${fallbackRes.status}: ${errText || fallbackRes.statusText}` };
+        }
+        const allRows = await fallbackRes.json();
+        if (Array.isArray(allRows)) {
+          for (const row of allRows) {
+            const parsed = extractProjectFromSupabaseRow(row);
+            if (!parsed) continue;
+            const candidates = [
+              row.slug,
+              row.id,
+              parsed.slug,
+              parsed.id,
+              parsed.clientName
+            ].map(v => slugify(v || '')).filter(Boolean);
+            if (candidates.includes(cleanSlug)) {
+              return parsed;
+            }
+          }
+        }
+        return null;
+      } catch (e) {
+        return { _error: e && e.message ? e.message : 'Falha de rede ao consultar Supabase.' };
+      }
+    }
+
+    async function syncCurrentProjectToSupabase(showFeedback = true) {
+      syncFormToProjectState();
+      const url = getSupabaseUrl();
+      const table = getSupabaseTable();
+      const apiKey = getWriteApiKey();
+      const msgEl = document.getElementById('sbSyncMessage');
+
+      if (!url || !apiKey) {
+        updateSupabaseBadge('Falta URL/Key', false);
+        if (msgEl) msgEl.textContent = 'Preencha a URL do Supabase e a chave Anon Key antes de sincronizar.';
+        if (showFeedback) showToast('Configure a URL e a Anon Key do Supabase.', true);
+        return false;
+      }
+
+      const cleanSlug = slugify(currentProject.slug || currentProject.clientName) || 'convite';
+      currentProject.slug = cleanSlug;
+      currentProject.id = cleanSlug;
+      currentProject.updatedAt = new Date().toISOString();
+
+      const body = {
+        id: cleanSlug,
+        slug: cleanSlug,
+        dados: currentProject
+      };
+
+      try {
+        const endpoint = `${url}/rest/v1/${encodeURIComponent(table)}?on_conflict=slug`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'apikey': apiKey,
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          updateSupabaseBadge('Erro ao salvar', false);
+          if (msgEl) msgEl.textContent = `Falha (${res.status}): ${errText || res.statusText}`;
+          if (showFeedback) showToast(`Erro no Supabase (${res.status}).`, true);
+          return false;
+        }
+
+        updateSupabaseBadge('Supabase Sincronizado', true);
+        if (msgEl) msgEl.textContent = `Convite "${cleanSlug}" salvo localmente e na nuvem (Supabase).`;
+        if (showFeedback) showToast(`Convite "${cleanSlug}" publicado na nuvem!`);
+        return true;
+      } catch (e) {
+        updateSupabaseBadge('Erro de rede', false);
+        if (msgEl) msgEl.textContent = `Erro de conexão: ${e && e.message ? e.message : 'rede'}`;
+        if (showFeedback) showToast('Falha de rede ao enviar para o Supabase.', true);
+        return false;
+      }
+    }
+
+    async function pullAllProjectsFromSupabase(showFeedback = false) {
+      const url = getSupabaseUrl();
+      const table = getSupabaseTable();
+      const apiKey = getPublicReadApiKey();
+      if (!url || !apiKey) return;
+
+      try {
+        const endpoint = `${url}/rest/v1/${encodeURIComponent(table)}?select=*&limit=100`;
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey,
+            'Authorization': `Bearer ${apiKey}`,
+            'Accept': 'application/json'
+          }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+
+        const remoteProjects = rows.map(extractProjectFromSupabaseRow).filter(Boolean);
+        if (remoteProjects.length === 0) return;
+
+        const mapBySlug = new Map();
+        for (const p of getSavedProjects()) {
+          mapBySlug.set(slugify(p.slug || p.id), p);
+        }
+        for (const rp of remoteProjects) {
+          mapBySlug.set(slugify(rp.slug || rp.id), rp);
+        }
+
+        const merged = Array.from(mapBySlug.values());
+        saveProjectsList(merged);
+        renderSavedProjectsList();
+        if (showFeedback) showToast(`${remoteProjects.length} convite(s) carregado(s) da nuvem.`);
+      } catch (e) {}
+    }
+
+    async function handleMediaFileUpload(event, targetInputId, mediaKind) {
+      const inputFile = event && event.target;
+      const file = inputFile && inputFile.files && inputFile.files[0];
+      if (!file) return;
+
+      const url = getSupabaseUrl();
+      const bucket = getSupabaseBucket();
+      const apiKey = getWriteApiKey();
+
+      if (!url || !apiKey) {
+        showToast('Conecte o Supabase (URL + Anon Key) para gerar URL pública de mídia.', true);
+        inputFile.value = '';
+        return;
+      }
+
+      const safeName = `${slugify(currentProject.slug || 'convite')}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const uploadEndpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${safeName}`;
+
+      showToast(`Enviando ${mediaKind === 'video' ? 'vídeo' : 'imagem'} para o Supabase Storage...`);
+
+      try {
+        const res = await fetch(uploadEndpoint, {
+          method: 'POST',
+          headers: {
+            'apikey': apiKey,
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': file.type || 'application/octet-stream',
+            'x-upsert': 'true'
+          },
+          body: file
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          showToast(`Falha no upload (${res.status}): ${errText || res.statusText}`, true);
+          inputFile.value = '';
+          return;
+        }
+
+        const publicUrl = `${url}/storage/v1/object/public/${encodeURIComponent(bucket)}/${safeName}`;
+        const fieldEl = document.getElementById(targetInputId);
+        if (fieldEl) {
+          fieldEl.value = publicUrl;
+        }
+        syncFormToProjectState();
+        showToast('Mídia enviada! Link público aplicado.');
+      } catch (e) {
+        showToast('Erro de rede ao enviar arquivo para o Storage.', true);
+      } finally {
+        inputFile.value = '';
+      }
+    }
+
+    // =======================================================================
+    // PAINEL DO CRIADOR — EDIÇÃO DE PROJETO E HOTSPOTS
+    // =======================================================================
+    function getShareUrlForSlug(slug) {
+      const clean = slugify(slug || currentProject.slug || currentProject.clientName || 'convite');
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?convite=${encodeURIComponent(clean)}`;
+    }
+
+    function updateShareLinksUI() {
+      const cleanSlug = slugify(currentProject.slug || currentProject.clientName || 'convite');
+      const shareUrl = getShareUrlForSlug(cleanSlug);
+      const clientLabel = currentProject.clientName || cleanSlug;
+
+      const linkInput = document.getElementById('shareLinkInput');
+      const openBtn = document.getElementById('openGuestLinkBtn');
+      const waInput = document.getElementById('whatsappMessageInput');
+
+      if (linkInput) linkInput.value = shareUrl;
+      if (openBtn) openBtn.href = shareUrl;
+      if (waInput) {
+        waInput.value = `Você acaba de receber o convite especial, clique no link para abrir — ${clientLabel}!\n${shareUrl}`;
+      }
+    }
+
+    function copyShareLink() {
+      const el = document.getElementById('shareLinkInput');
+      if (!el || !el.value) return;
+      el.select();
+      try {
+        document.execCommand('copy');
+        showToast('Link do convidado copiado!');
+      } catch (e) {
+        showToast('Não foi possível copiar automaticamente.', true);
+      }
+    }
+
+    function copyWhatsappMessage() {
+      const el = document.getElementById('whatsappMessageInput');
+      if (!el || !el.value) return;
+      el.select();
+      try {
+        document.execCommand('copy');
+        showToast('Mensagem de WhatsApp copiada!');
+      } catch (e) {
+        showToast('Não foi possível copiar automaticamente.', true);
+      }
+    }
+
+    function fillFormFromProject(proj) {
+      currentProject = normalizeProjectData(proj);
+      if (!currentProject.p3.hotspots.some(h => h.id === selectedHotspotId)) {
+        selectedHotspotId = currentProject.p3.hotspots[0] ? currentProject.p3.hotspots[0].id : null;
+      }
+
+      document.getElementById('projClientName').value = currentProject.clientName;
+      document.getElementById('projSlug').value = currentProject.slug;
+      document.getElementById('projEventDate').value = currentProject.eventDate || '';
+
+      document.getElementById('p1Eyebrow').value = currentProject.p1.eyebrow;
+      document.getElementById('p1Title').value = currentProject.p1.title;
+      document.getElementById('p1Subtitle').value = currentProject.p1.subtitle;
+      document.getElementById('p1CtaLabel').value = currentProject.p1.ctaLabel;
+      document.getElementById('p1ImageUrl').value = currentProject.p1.imageUrl;
+      document.getElementById('p1BgUrl').value = currentProject.p1.bgUrl;
+
+      document.getElementById('p2Title').value = currentProject.p2.title;
+      document.getElementById('p2CtaLabel').value = currentProject.p2.ctaLabel;
+      document.getElementById('p2Caption').value = currentProject.p2.caption;
+      document.getElementById('p2VideoUrl').value = currentProject.p2.videoUrl;
+
+      document.getElementById('p3Hint').value = currentProject.p3.hint;
+      document.getElementById('p3ArtUrl').value = currentProject.p3.artUrl;
+
+      updateShareLinksUI();
+      renderHotspotsEditor();
+      renderSavedProjectsList();
+    }
+
+    function syncFormToProjectState() {
+      if (IS_GUEST_MODE) return;
+
+      const nameVal = String(document.getElementById('projClientName').value || '').trim();
+      const slugVal = slugify(document.getElementById('projSlug').value || nameVal || currentProject.slug);
+
+      currentProject.clientName = nameVal || slugVal || 'Convite';
+      currentProject.slug = slugVal || 'convite';
+      currentProject.id = currentProject.slug;
+      currentProject.eventDate = String(document.getElementById('projEventDate').value || '').trim();
+
+      currentProject.p1.eyebrow = document.getElementById('p1Eyebrow').value;
+      currentProject.p1.title = document.getElementById('p1Title').value;
+      currentProject.p1.subtitle = document.getElementById('p1Subtitle').value;
+      currentProject.p1.ctaLabel = document.getElementById('p1CtaLabel').value;
+      currentProject.p1.imageUrl = normalizeMediaUrl(document.getElementById('p1ImageUrl').value);
+      currentProject.p1.bgUrl = normalizeMediaUrl(document.getElementById('p1BgUrl').value);
+
+      currentProject.p2.title = document.getElementById('p2Title').value;
+      currentProject.p2.ctaLabel = document.getElementById('p2CtaLabel').value;
+      currentProject.p2.caption = document.getElementById('p2Caption').value;
+      currentProject.p2.videoUrl = normalizeMediaUrl(document.getElementById('p2VideoUrl').value);
+
+      currentProject.p3.hint = document.getElementById('p3Hint').value;
+      currentProject.p3.artUrl = normalizeMediaUrl(document.getElementById('p3ArtUrl').value);
+
+      updateShareLinksUI();
+      renderEditorArtPreview();
+    }
+
+    function onProjectMetaChange() {
+      const nameEl = document.getElementById('projClientName');
+      const slugEl = document.getElementById('projSlug');
+      if (nameEl && slugEl && !slugEl.dataset.manualEdited) {
+        slugEl.value = slugify(nameEl.value);
+      }
+      syncFormToProjectState();
+    }
+
+    function onProjectSlugChange() {
+      const slugEl = document.getElementById('projSlug');
+      if (slugEl) {
+        slugEl.dataset.manualEdited = 'true';
+        slugEl.value = slugify(slugEl.value);
+      }
+      syncFormToProjectState();
+    }
+
+    function createNewProject() {
+      const fresh = createDefaultProject();
+      fresh.clientName = 'Novo Convite';
+      fresh.slug = `convite-${Date.now().toString().slice(-4)}`;
+      fresh.id = fresh.slug;
+      selectedHotspotId = fresh.p3.hotspots[0].id;
+      const slugEl = document.getElementById('projSlug');
+      if (slugEl) delete slugEl.dataset.manualEdited;
+      fillFormFromProject(fresh);
+      showToast('Novo convite criado.');
+    }
+
+    async function saveCurrentProject(syncCloud = true) {
+      syncFormToProjectState();
+      currentProject.updatedAt = new Date().toISOString();
+
+      const list = getSavedProjects();
+      const idx = list.findIndex(p => slugify(p.slug || p.id) === slugify(currentProject.slug));
+      const copy = normalizeProjectData(currentProject);
+
+      if (idx >= 0) {
+        list[idx] = copy;
+      } else {
+        list.unshift(copy);
+      }
+
+      saveProjectsList(list);
+      renderSavedProjectsList();
+
+      if (syncCloud) {
+        await syncCurrentProjectToSupabase(true);
+      } else {
+        showToast('Convite salvo localmente.');
+      }
+    }
+
+    function loadSavedProjectBySlug(slug) {
+      const clean = slugify(slug);
+      const found = getSavedProjects().find(p => slugify(p.slug || p.id) === clean);
+      if (found) {
+        selectedHotspotId = found.p3.hotspots[0] ? found.p3.hotspots[0].id : null;
+        fillFormFromProject(found);
+        showToast(`Convite "${found.clientName}" carregado.`);
+      }
+    }
+
+    function deleteSavedProject(slug) {
+      const clean = slugify(slug);
+      const filtered = getSavedProjects().filter(p => slugify(p.slug || p.id) !== clean);
+      saveProjectsList(filtered);
+      renderSavedProjectsList();
+      showToast('Convite removido da lista local.');
+    }
+
+    function renderSavedProjectsList() {
+      const container = document.getElementById('savedProjectsList');
+      if (!container) return;
+      const list = getSavedProjects();
+
+      if (list.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum convite salvo ainda.</p>';
+        return;
+      }
+
+      container.innerHTML = list
+        .map(p => {
+          const pSlug = slugify(p.slug || p.id);
+          const link = getShareUrlForSlug(pSlug);
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5">
+              <div class="min-w-0">
+                <p class="truncate text-xs font-bold text-white">${escapeHtml(p.clientName || pSlug)}</p>
+                <p class="truncate text-[11px] text-cyan-300">?convite=${escapeHtml(pSlug)}</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="loadSavedProjectBySlug('${escapeHtml(pSlug)}')"
+                  class="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
+                >
+                  Editar
+                </button>
+                <a
+                  href="${escapeHtml(link)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-xl border border-cyan-400/30 bg-cyan-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                >
+                  Ver
+                </a>
+                <button
+                  type="button"
+                  onclick="deleteSavedProject('${escapeHtml(pSlug)}')"
+                  class="rounded-xl border border-rose-500/25 bg-rose-500/10 px-2 py-1.5 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =======================================================================
+    // HOTSPOTS (BOTÕES INVISÍVEIS NA PÁGINA 3)
+    // =======================================================================
+    function getSelectedHotspot() {
+      const list = currentProject.p3.hotspots || [];
+      return list.find(h => h.id === selectedHotspotId) || list[0] || null;
+    }
+
+    function addHotspot(x = 50, y = 50) {
+      const nextIndex = (currentProject.p3.hotspots.length || 0) + 1;
+      const hs = createDefaultHotspot(nextIndex, x, y);
+      currentProject.p3.hotspots.push(hs);
+      selectedHotspotId = hs.id;
+      renderHotspotsEditor();
+    }
+
+    function removeSelectedHotspot() {
+      if (currentProject.p3.hotspots.length <= 1) {
+        showToast('Mantenha pelo menos 1 botão na Página 3.', true);
+        return;
+      }
+      currentProject.p3.hotspots = currentProject.p3.hotspots.filter(h => h.id !== selectedHotspotId);
+      selectedHotspotId = currentProject.p3.hotspots[0].id;
+      renderHotspotsEditor();
+    }
+
+    function selectHotspot(id) {
+      selectedHotspotId = id;
+      renderHotspotsEditor();
+    }
+
+    function renderHotspotsEditor() {
+      const listEl = document.getElementById('hotspotsList');
+      const hs = getSelectedHotspot();
+      if (hs) {
+        selectedHotspotId = hs.id;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = currentProject.p3.hotspots
+          .map((item, index) => {
+            const active = item.id === selectedHotspotId;
+            return `
+              <button
+                type="button"
+                onclick="selectHotspot('${escapeHtml(item.id)}')"
+                class="rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                }"
+              >
+                ${index + 1}. ${escapeHtml(item.label || `Botão ${index + 1}`)}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      if (hs) {
+        document.getElementById('hsLabel').value = hs.label || '';
+        document.getElementById('hsActionType').value = hs.actionType || 'info';
+        document.getElementById('hsInfoText').value = hs.infoText || '';
+        document.getElementById('hsUrl').value = hs.url || '';
+        document.getElementById('hsX').value = hs.x;
+        document.getElementById('hsY').value = hs.y;
+        document.getElementById('hsSize').value = hs.size;
+      }
+
+      renderEditorArtPreview();
+    }
+
+    function updateSelectedHotspotFromForm() {
+      const hs = getSelectedHotspot();
+      if (!hs) return;
+
+      hs.label = document.getElementById('hsLabel').value;
+      hs.actionType = document.getElementById('hsActionType').value;
+      hs.infoText = document.getElementById('hsInfoText').value;
+      hs.url = String(document.getElementById('hsUrl').value || '').trim();
+      hs.x = Math.min(95, Math.max(5, Number(document.getElementById('hsX').value) || 50));
+      hs.y = Math.min(95, Math.max(5, Number(document.getElementById('hsY').value) || 70));
+      hs.size = Math.min(60, Math.max(8, Number(document.getElementById('hsSize').value) || 22));
+
+      renderHotspotsEditor();
+    }
+
+    function handleEditorStageClick(event) {
+      const stage = document.getElementById('editorArtStage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const xPct = Math.min(95, Math.max(5, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
+      const yPct = Math.min(95, Math.max(5, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+
+      const hs = getSelectedHotspot();
+      if (hs) {
+        hs.x = xPct;
+        hs.y = yPct;
+        renderHotspotsEditor();
+      }
+    }
+
+    function renderEditorArtPreview() {
+      const imgEl = document.getElementById('editorArtPreviewImg');
+      const layerEl = document.getElementById('editorHotspotsLayer');
+      if (!imgEl || !layerEl) return;
+
+      const artUrl = normalizeMediaUrl(currentProject.p3.artUrl);
+      if (artUrl) {
+        imgEl.src = artUrl;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('min-h-[260px]', 'bg-slate-900');
+      }
+
+      layerEl.innerHTML = currentProject.p3.hotspots
+        .map((hs, idx) => {
+          const isSel = hs.id === selectedHotspotId;
+          return `
+            <div
+              class="hotspot-ring ${isSel ? 'selected' : ''} flex items-center justify-center rounded-full border-2 ${
+                isSel ? 'border-cyan-300 bg-cyan-400/25' : 'border-white/75 bg-white/10'
+              } text-[10px] font-bold text-white"
+              style="
+                position: absolute;
+                left: ${hs.x}%;
+                top: ${hs.y}%;
+                width: ${hs.size}%;
+                aspect-ratio: 1 / 1;
+                transform: translate(-50%, -50%);
+              "
+            >
+              ${idx + 1}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =======================================================================
+    // MODO CONVIDADO — RENDERIZAÇÃO DAS 3 PÁGINAS
+    // =======================================================================
+    function hideAllGuestScreens() {
+      ['guestLoadingScreen', 'guestNotFoundScreen', 'guestExpiredScreen', 'guestExperience'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function showGuestViewShell() {
+      const guestMain = document.getElementById('guestView');
+      if (guestMain) guestMain.classList.remove('hidden');
+    }
+
+    function showGuestLoadingScreen() {
+      hideAllGuestScreens();
+      const screen = document.getElementById('guestLoadingScreen');
+      if (screen) screen.classList.remove('hidden');
+    }
+
+    function showGuestNotFoundScreen(nameHint, diagMessage) {
+      const titleEl = document.getElementById('guestNotFoundTitle');
+      const diagEl = document.getElementById('guestNotFoundDiag');
+      if (titleEl) {
+        titleEl.textContent = nameHint
+          ? `Convite de ${nameHint}`
+          : 'Convite não encontrado';
+      }
+      if (diagEl) {
+        diagEl.textContent = diagMessage || '';
+      }
+      hideAllGuestScreens();
+      const screen = document.getElementById('guestNotFoundScreen');
+      if (screen) screen.classList.remove('hidden');
+    }
+
+    function showGuestExpiredScreen(project) {
+      hideAllGuestScreens();
+      const screen = document.getElementById('guestExpiredScreen');
+      if (screen) screen.classList.remove('hidden');
+    }
+
+    function isProjectExpired(project) {
+      if (!project || !project.eventDate) return false;
+      const parts = String(project.eventDate).split('-');
+      if (parts.length !== 3) return false;
+      const year = Number(parts[0]);
+      const month = Number(parts[1]) - 1;
+      const day = Number(parts[2]);
+      if (!year || month < 0 || !day) return false;
+      const endOfDay = new Date(year, month, day, 23, 59, 59, 999);
+      return Date.now() > endOfDay.getTime();
+    }
+
+    function goToGuestPage(pageNumber) {
+      const p1 = document.getElementById('guestPage1');
+      const p2 = document.getElementById('guestPage2');
+      const p3 = document.getElementById('guestPage3');
+      const vid = document.getElementById('g2VideoPlayer');
+
+      if (p1) p1.classList.toggle('hidden', pageNumber !== 1);
+      if (p2) p2.classList.toggle('hidden', pageNumber !== 2);
+      if (p3) p3.classList.toggle('hidden', pageNumber !== 3);
+
+      if (pageNumber === 2 && vid) {
+        try {
+          vid.load();
+        } catch (e) {}
+      } else if (vid && !vid.paused) {
+        try {
+          vid.pause();
+        } catch (e) {}
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openGuestHotspotAction(hotspot) {
+      if (!hotspot) return;
+
+      if (hotspot.actionType === 'link' && hotspot.url) {
+        const cleanUrl = String(hotspot.url).trim();
+        if (/^https?:\/\//i.test(cleanUrl)) {
+          window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      }
+
+      const modal = document.getElementById('guestActionModal');
+      const titleEl = document.getElementById('guestModalTitle');
+      const textEl = document.getElementById('guestModalText');
+      const linkWrap = document.getElementById('guestModalLinkWrap');
+      const linkEl = document.getElementById('guestModalLink');
+
+      if (titleEl) titleEl.textContent = hotspot.label || 'Informações';
+      if (textEl) textEl.textContent = hotspot.infoText || '';
+
+      if (linkWrap && linkEl) {
+        const cleanUrl = String(hotspot.url || '').trim();
+        if (/^https?:\/\//i.test(cleanUrl)) {
+          linkEl.href = cleanUrl;
+          linkWrap.classList.remove('hidden');
+        } else {
+          linkWrap.classList.add('hidden');
+        }
+      }
+
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeGuestActionModal() {
+      const modal = document.getElementById('guestActionModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function populateGuestPages(project) {
+      const p = normalizeProjectData(project);
+      document.title = `${p.clientName || p.slug} — Convite`;
+
+      // Página 1
+      const g1Bg = document.getElementById('g1BgImage');
+      const g1Card = document.getElementById('g1CardImage');
+      const bg1 = normalizeMediaUrl(p.p1.bgUrl || p.p1.imageUrl);
+      const card1 = normalizeMediaUrl(p.p1.imageUrl);
+
+      if (g1Bg) {
+        if (bg1) {
+          g1Bg.src = bg1;
+          g1Bg.classList.remove('hidden');
+        } else {
+          g1Bg.removeAttribute('src');
+          g1Bg.classList.add('hidden');
+        }
+      }
+
+      if (g1Card) {
+        if (card1) {
+          g1Card.src = card1;
+          g1Card.parentElement.classList.remove('hidden');
+        } else {
+          g1Card.removeAttribute('src');
+          g1Card.parentElement.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('g1Eyebrow').textContent = p.p1.eyebrow || 'Convite Especial';
+      document.getElementById('g1Title').textContent = p.p1.title || p.clientName || 'Você foi convidado';
+      document.getElementById('g1Subtitle').textContent = p.p1.subtitle || '';
+      document.getElementById('g1CtaLabel').textContent = p.p1.ctaLabel || 'Clique aqui';
+
+      // Página 2
+      const g2Bg = document.getElementById('g2BgImage');
+      const bg2 = normalizeMediaUrl(p.p2.bgUrl || p.p1.imageUrl);
+      if (g2Bg) {
+        if (bg2) {
+          g2Bg.src = bg2;
+          g2Bg.classList.remove('hidden');
+        } else {
+          g2Bg.removeAttribute('src');
+          g2Bg.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('g2Title').textContent = p.p2.title || 'Um recado especial para você';
+      document.getElementById('g2Caption').textContent = p.p2.caption || '';
+      document.getElementById('g2CtaLabel').textContent = p.p2.ctaLabel || 'Continuar para Informações';
+
+      const vid = document.getElementById('g2VideoPlayer');
+      const vidFallback = document.getElementById('g2VideoFallback');
+      const videoUrl = normalizeMediaUrl(p.p2.videoUrl);
+
+      if (vid && vidFallback) {
+        if (videoUrl) {
+          vid.src = videoUrl;
+          vid.classList.remove('hidden');
+          vidFallback.classList.add('hidden');
+          try {
+            vid.load();
+          } catch (e) {}
+        } else {
+          vid.removeAttribute('src');
+          vid.classList.add('hidden');
+          vidFallback.classList.remove('hidden');
+        }
+      }
+
+      // Página 3
+      const g3Bg = document.getElementById('g3BgImage');
+      const bg3 = normalizeMediaUrl(p.p3.bgUrl || p.p3.artUrl);
+      if (g3Bg) {
+        if (bg3) {
+          g3Bg.src = bg3;
+          g3Bg.classList.remove('hidden');
+        } else {
+          g3Bg.removeAttribute('src');
+          g3Bg.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('g3Hint').textContent = p.p3.hint || 'Clique nos botões da arte para interagir';
+
+      const artImg = document.getElementById('g3ArtImage');
+      const artUrl = normalizeMediaUrl(p.p3.artUrl);
+      if (artImg) {
+        if (artUrl) {
+          artImg.src = artUrl;
+          artImg.classList.remove('hidden');
+        } else {
+          artImg.removeAttribute('src');
+          artImg.classList.add('hidden');
+        }
+      }
+
+      const hotspotsLayer = document.getElementById('g3HotspotsLayer');
+      if (hotspotsLayer) {
+        hotspotsLayer.innerHTML = '';
+        for (const hs of p.p3.hotspots) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', hs.label || 'Botão interativo');
+          btn.className = 'cursor-pointer rounded-full bg-transparent focus:outline-none';
+          btn.style.position = 'absolute';
+          btn.style.left = `${hs.x}%`;
+          btn.style.top = `${hs.y}%`;
+          btn.style.width = `${hs.size}%`;
+          btn.style.aspectRatio = '1 / 1';
+          btn.style.transform = 'translate(-50%, -50%)';
+          btn.addEventListener('click', () => openGuestHotspotAction(hs));
+          hotspotsLayer.appendChild(btn);
+        }
+      }
+
+      hideAllGuestScreens();
+      const exp = document.getElementById('guestExperience');
+      if (exp) exp.classList.remove('hidden');
+      goToGuestPage(1);
+    }
+
+    async function renderGuestInvite(inviteParam) {
+      showGuestViewShell();
+      showGuestLoadingScreen();
+
+      const targetSlug = slugify(inviteParam);
+      let project = null;
+      let remoteError = '';
+
+      if (targetSlug) {
+        const remote = await fetchProjectFromSupabaseBySlug(targetSlug);
+        if (remote && remote._error) {
+          remoteError = remote._error;
+        } else if (remote) {
+          project = remote;
+        }
+      }
+
+      if (!project && targetSlug) {
+        const projects = getSavedProjects();
+        project = projects.find(p => slugify(p.slug || p.id || p.clientName) === targetSlug) || null;
+      }
+
+      if (!project) {
+        const diag = remoteError
+          ? `Detalhe técnico: ${remoteError}`
+          : `Identificador buscado: "${targetSlug || inviteParam || ''}" na tabela "${getSupabaseTable()}".`;
+        showGuestNotFoundScreen(inviteParam, diag);
+        return;
+      }
+
+      if (isProjectExpired(project)) {
+        showGuestExpiredScreen(project);
+        return;
+      }
+
+      populateGuestPages(project);
+    }
+
+    // =======================================================================
+    // INICIALIZAÇÃO
+    // =======================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadSupabaseConfig();
+
+      if (IS_GUEST_MODE) {
+        await renderGuestInvite(GUEST_INVITE_PARAM);
+        return;
+      }
+
+      const saved = getSavedProjects();
+      if (saved.length > 0) {
+        fillFormFromProject(saved[0]);
+      } else {
+        fillFormFromProject(createDefaultProject());
+      }
+
+      await pullAllProjectsFromSupabase(false);
+    });
+  </script>
+</body>
+</html>
