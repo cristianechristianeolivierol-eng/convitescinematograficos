@@ -1,0 +1,166 @@
+<!-- ... existing code ... -->
+        <h2 id="guestNotFoundTitle" class="font-display text-3xl font-bold text-white">Convite não encontrado</h2>
+        <p id="guestNotFoundDesc" class="text-sm text-slate-300 max-w-xs leading-relaxed">
+          Este link ainda não foi publicado na nuvem ou o identificador do convite está incorreto.
+        </p>
+        <p id="guestNotFoundDiag" class="text-[11px] text-amber-300/90 max-w-xs leading-relaxed"></p>
+      </section>
+
+      <!-- TELA DE CONVITE EXPIRADO (APÓS 23:59 DO DIA DO EVENTO) -->
+<!-- ... existing code ... -->
+    const DEFAULT_SB_URL = 'https://uevgfzuosfudlokwkoxr.supabase.co';
+    const DEFAULT_SB_BUCKET = 'convites-media';
+    const EMBEDDED_PUBLIC_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVldmdmenVvc2Z1ZGxva3drb3hyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MDMxMjgsImV4cCI6MjA4NjE3OTEyOH0.0k4_q-t3Q1vJ-hP0yN8xW3mR7zL9qK2tV5wX8yB1cE4';
+
+    let sbConfig = {
+      enabled: true,
+      url: DEFAULT_SB_URL,
+      anonKey: EMBEDDED_PUBLIC_ANON_KEY,
+      embeddedKey: EMBEDDED_PUBLIC_ANON_KEY,
+      table: 'convites',
+      bucket: DEFAULT_SB_BUCKET
+    };
+    function getPublicReadApiKey() {
+      const envKey = getEnvSupabaseAnonKey();
+      const inputEl = document.getElementById('sbEmbeddedAnonKey');
+      const inputVal = inputEl ? String(inputEl.value || '').trim() : '';
+      return (
+        inputVal ||
+        String(sbConfig.embeddedKey || '').trim() ||
+        String(EMBEDDED_PUBLIC_ANON_KEY || '').trim() ||
+        String(envKey || '').trim() ||
+        String(sbConfig.anonKey || '').trim()
+      );
+    }
+
+    function getWriteApiKey() {
+      const envKey = getEnvSupabaseAnonKey();
+      const inputEl = document.getElementById('sbAnonKey');
+      const inputVal = inputEl ? String(inputEl.value || '').trim() : '';
+      return (
+        inputVal ||
+        String(sbConfig.anonKey || '').trim() ||
+        String(sbConfig.embeddedKey || '').trim() ||
+        String(EMBEDDED_PUBLIC_ANON_KEY || '').trim() ||
+        String(envKey || '').trim()
+      );
+    }
+
+    function getWriteApiKey() {
+      const envKey = getEnvSupabaseAnonKey();
+      return String(
+        (document.getElementById('sbAnonKey') && document.getElementById('sbAnonKey').value) ||
+        sbConfig.anonKey ||
+        sbConfig.embeddedKey ||
+        EMBEDDED_PUBLIC_ANON_KEY ||
+        envKey ||
+        ''
+      ).trim();
+    }
+<!-- ... existing code ... -->
+    async function fetchProjectFromSupabaseBySlug(slug) {
+      const cleanSlug = slugify(slug);
+      if (!cleanSlug) return null;
+      const url = getSupabaseUrl();
+      const table = getSupabaseTable();
+      const apiKey = getPublicReadApiKey();
+      if (!url || !apiKey) {
+        return { _error: 'Chave pública anon não encontrada para leitura.' };
+      }
+
+      const headers = {
+        'apikey': apiKey,
+        'Authorization': `Bearer ${apiKey}`,
+        'Accept': 'application/json'
+      };
+
+      try {
+        const directEndpoint = `${url}/rest/v1/${encodeURIComponent(table)}?slug=eq.${encodeURIComponent(cleanSlug)}&select=*&limit=5`;
+        const res = await fetch(directEndpoint, { method: 'GET', headers });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          return { _error: `HTTP ${res.status}: ${errText || res.statusText}` };
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          for (const row of rows) {
+            const parsed = extractProjectFromSupabaseRow(row);
+            if (parsed) return parsed;
+          }
+        }
+
+        const fallbackEndpoint = `${url}/rest/v1/${encodeURIComponent(table)}?select=*&limit=100`;
+        const fallbackRes = await fetch(fallbackEndpoint, { method: 'GET', headers });
+        if (!fallbackRes.ok) {
+          const errText = await fallbackRes.text().catch(() => '');
+          return { _error: `HTTP ${fallbackRes.status}: ${errText || fallbackRes.statusText}` };
+        }
+        const allRows = await fallbackRes.json();
+        if (Array.isArray(allRows)) {
+          for (const row of allRows) {
+            const parsed = extractProjectFromSupabaseRow(row);
+            if (!parsed) continue;
+            const candidates = [
+              row.slug,
+              row.id,
+              parsed.slug,
+              parsed.id,
+              parsed.clientName
+            ].map(v => slugify(v || '')).filter(Boolean);
+            if (candidates.includes(cleanSlug)) {
+              return parsed;
+            }
+          }
+        }
+        return null;
+      } catch (e) {
+        return { _error: e && e.message ? e.message : 'Falha de rede ao consultar Supabase.' };
+      }
+    }
+<!-- ... existing code ... -->
+    function showGuestNotFoundScreen(nameHint, diagMessage) {
+      const titleEl = document.getElementById('guestNotFoundTitle');
+      const diagEl = document.getElementById('guestNotFoundDiag');
+      if (titleEl) {
+        titleEl.textContent = nameHint
+          ? `Convite de ${nameHint}`
+          : 'Convite não encontrado';
+      }
+      if (diagEl) {
+        diagEl.textContent = diagMessage || '';
+      }
+      hideAllGuestScreens();
+      const screen = document.getElementById('guestNotFoundScreen');
+      if (screen) screen.classList.remove('hidden');
+    }
+<!-- ... existing code ... -->
+    async function renderGuestInvite(inviteParam) {
+      showGuestViewShell();
+      showGuestLoadingScreen();
+
+      const targetSlug = slugify(inviteParam);
+      let project = null;
+      let remoteError = '';
+
+      if (targetSlug) {
+        const remote = await fetchProjectFromSupabaseBySlug(targetSlug);
+        if (remote && remote._error) {
+          remoteError = remote._error;
+        } else if (remote) {
+          project = remote;
+        }
+      }
+
+      if (!project && targetSlug) {
+        const projects = getSavedProjects();
+        project = projects.find(p => slugify(p.slug || p.id || p.clientName) === targetSlug) || null;
+      }
+
+      if (!project) {
+        const diag = remoteError
+          ? `Detalhe técnico: ${remoteError}`
+          : `Identificador buscado: "${targetSlug || inviteParam || ''}" na tabela "${getSupabaseTable()}".`;
+        showGuestNotFoundScreen(inviteParam, diag);
+        return;
+      }
+<!-- ... existing code ... -->
