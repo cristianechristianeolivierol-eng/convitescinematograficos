@@ -789,28 +789,69 @@
     async function pushProjectToSupabase(item, state) {
       if (!isSupabaseReady()) return { ok: false, reason: 'not_configured' };
       const endpoint = `${sbConfig.url}/rest/v1/${encodeURIComponent(sbConfig.table)}?on_conflict=slug`;
-      const row = {
+      const payloadData = {
+        ...state,
+        slug: item.slug,
+        id: item.id,
+        eventDate: item.eventDate || '',
+        theme: item.theme || ''
+      };
+      const primaryRow = {
         slug: item.slug,
         name: item.name,
         event_date: item.eventDate || null,
         theme: item.theme || '',
-        payload: {
-          ...state,
-          slug: item.slug,
-          id: item.id,
-          eventDate: item.eventDate || '',
-          theme: item.theme || ''
-        },
+        payload: payloadData,
         updated_at: new Date().toISOString()
       };
+
+      const parseSupabaseError = async (resp) => {
+        let detail = `HTTP ${resp.status}`;
+        try {
+          const errJson = await resp.json();
+          const parts = [errJson.code, errJson.message, errJson.details, errJson.hint].filter(Boolean);
+          if (parts.length > 0) detail = `${parts.join(' — ')} (HTTP ${resp.status})`;
+        } catch (e) {
+          const errText = await resp.text();
+          if (errText) detail = `${errText} (HTTP ${resp.status})`;
+        }
+        return detail;
+      };
+
       const resp = await fetch(endpoint, {
         method: 'POST',
         headers: getSupabaseHeaders(),
-        body: JSON.stringify([row])
+        body: JSON.stringify([primaryRow])
       });
-      if (!resp.ok) {
-        const errText = await resp.text();
-        throw new Error(errText || `HTTP ${resp.status}`);
+
+      if (resp.ok) {
+        return { ok: true };
+      }
+
+      const firstError = await parseSupabaseError(resp);
+
+      // Caso a tabela exista sem algumas colunas extras (ex.: apenas slug/name/payload), tenta envio mínimo
+      if (resp.status === 400 || resp.status === 42703) {
+        const fallbackRow = {
+          slug: item.slug,
+          name: item.name,
+          payload: payloadData
+        };
+        const fallbackResp = await fetch(endpoint, {
+          method: 'POST',
+          headers: getSupabaseHeaders(),
+          body: JSON.stringify([fallbackRow])
+        });
+        if (fallbackResp.ok) {
+          return { ok: true };
+        }
+        const fallbackError = await parseSupabaseError(fallbackResp);
+        throw new Error(`${firstError} | Fallback: ${fallbackError}`);
+      }
+
+      throw new Error(firstError);
+    }
+        throw new Error(errDetail);
       }
       return { ok: true };
     }
@@ -1592,10 +1633,11 @@ ${link}`;
             alert(`Convite "${item.name}" salvo com sucesso na lista e na nuvem! Agora o link ?convite=${item.slug} abre em qualquer celular.`);
           } catch (sbErr) {
             console.error('Falha ao enviar para Supabase:', sbErr);
+            const errMsg = sbErr && sbErr.message ? sbErr.message : 'Erro desconhecido';
             updateSupabaseStatusBadge('Salvo Local (Erro SB)', false);
             const fb = document.getElementById('sbSyncFeedback');
-            if (fb) fb.textContent = 'Salvo localmente, mas falhou ao enviar ao Supabase. Verifique tabela e permissões.';
-            alert('Projeto salvo localmente, mas houve erro ao enviar ao Supabase. Verifique a Anon Key e as políticas RLS da tabela convites.');
+            if (fb) fb.textContent = `Detalhe do erro Supabase: ${errMsg}`;
+            alert(`Projeto salvo localmente, mas o Supabase retornou:\n\n${errMsg}\n\nVerifique se a tabela "${sbConfig.table}" existe no Supabase e se a Anon Key é a chave "anon public" (JWT eyJ...).`);
           }
         } else {
           alert('Projeto salvo apenas neste computador! Para que o link ?convite=' + item.slug + ' abra em outros celulares, preencha a Supabase Anon Key na secção Conectar Supabase e salve novamente.');
