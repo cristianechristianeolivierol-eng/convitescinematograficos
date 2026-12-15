@@ -33,7 +33,7 @@
   <main id="guestView" class="hidden min-h-screen bg-black flex items-center justify-center p-0 sm:p-4">
     <div id="guestCard" class="w-full max-w-[430px] min-h-screen sm:min-h-[760px] sm:max-h-[860px] bg-slate-950 sm:rounded-[2rem] sm:border sm:border-white/15 overflow-hidden shadow-2xl relative flex flex-col justify-between">
 
-      <!-- TELA DE CONVITES EXPIRADO (APÓS 23:59 DO DIA DO EVENTO) -->
+      <!-- TELA DE CONVITE EXPIRADO (APÓS 23:59 DO DIA DO EVENTO) -->
       <section id="guestExpiredScreen" class="hidden w-full min-h-screen sm:min-h-[760px] bg-gradient-to-b from-slate-900 via-slate-950 to-black flex flex-col items-center justify-center p-8 text-center space-y-4">
         <div class="w-14 h-14 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl">
           ✨
@@ -140,13 +140,25 @@
   <div id="adminPanel" class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
     <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-xl font-bold text-white">Painel — Convite Interativo de 3 Páginas</h1>
-        <p class="text-xs text-slate-400">
-          Página 1 (Capa + Clique aqui) → Página 2 (Vídeo) → Página 3 (Arte com círculos transparentes clicáveis). Validade automática até às 23:59 do dia do evento.
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl font-bold text-white">Painel — Convite Interativo de 3 Páginas</h1>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            convitesconexoesmagia
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Página 1 (Capa + Clique aqui) → Página 2 (Vídeo) → Página 3 (Arte com círculos transparentes clicáveis). Mídias hospedadas direto no Supabase Storage.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="toggleSupabaseConfig()"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-200 transition"
+        >
+          ⚙ Configurar Supabase
+        </button>
         <button
           type="button"
           onclick="resetFormBlank()"
@@ -163,6 +175,55 @@
         </button>
       </div>
     </header>
+
+    <!-- CONFIGURAÇÃO DO SUPABASE STORAGE -->
+    <section id="https://uevgfzuosfudlokwkoxr.supabase.co" class="bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-emerald-200">Conexão com Supabase Storage (Imagens &amp; Vídeos)</h2>
+          <p class="text-xs text-slate-300">
+            Informe a URL do seu projeto Supabase, a chave <strong>anon public</strong> e o nome do bucket público (ex.: <code class="text-emerald-300">convites-midia</code>). Fica salvo no seu navegador.
+          </p>
+        </div>
+        <span id="supabaseStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">
+          Aguardando dados
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label for="sbUrl" class="block text-xs font-medium text-emerald-200 mb-1">Supabase Project URL</label>
+          <input
+            id="sbUrl"
+            type="url"
+            placeholder="https://xxxxx.supabase.co"
+            oninput="saveSupabaseSettings()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label for="sbAnonKey" class="block text-xs font-medium text-emerald-200 mb-1">Supabase Anon Public Key</label>
+          <input
+            id="sb_publishable_jTSmkDFByhFiVD6nBhZH0w_FppRQRWz"
+            type="password"
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            oninput="saveSupabaseSettings()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label for="sbBucket" class="block text-xs font-medium text-emerald-200 mb-1">Nome do Bucket Público</label>
+          <input
+            id="sbBucket"
+            type="text"
+            value="convites-midia"
+            placeholder="convites-midia"
+            oninput="saveSupabaseSettings()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+      </div>
+    </section>
 
     <!-- Barra de Entrega ao Cliente -->
     <section class="bg-indigo-950/40 border border-indigo-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -207,7 +268,7 @@
           rows="2"
           oninput="syncAll()"
           class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-        >Você acaba de receber o convite especial, clique no link para abrir.</textarea>
+        >Você acaba de receber o convite especial de {nome}! Clique no link abaixo para abrir:</textarea>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -265,12 +326,12 @@
 
             <div>
               <label for="clientTheme" class="block text-xs font-medium text-slate-300 mb-1">
-                Tema / Estilo Visual (Em branco — preencha livremente)
+                Tema / Estilo Visual
               </label>
               <input
                 id="clientTheme"
                 type="text"
-                placeholder=""
+                placeholder="Ex.: Realeza Dourado"
                 oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
@@ -280,31 +341,34 @@
 
         <!-- PÁGINA 1 -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider">Página 1 — Capa + Botão "Clique aqui"</h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider">Página 1 — Capa + Botão "Clique aqui"</h2>
+            <span id="p1UploadStatus" class="text-[11px] font-semibold text-emerald-300"></span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="p1ImageUrl" class="block text-xs font-medium text-slate-300 mb-1">
-                URL da Imagem da Capa
+                URL da Imagem da Capa (Supabase)
               </label>
               <input
                 id="p1ImageUrl"
                 type="url"
-                placeholder="https://..."
-                oninput="handleUrlInput('p1')"
+                placeholder="https://...supabase.co/storage/v1/object/public/..."
+                oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <div>
               <label for="p1ImageFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar imagem do computador
+                Enviar imagem para o Supabase
               </label>
               <input
                 id="p1ImageFile"
                 type="file"
                 accept="image/*"
-                onchange="handleLocalImageUpload(event, 'p1')"
-                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700"
+                onchange="handleSupabaseFileUpload(event, 'p1')"
+                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-600 file:text-slate-950 hover:file:bg-amber-500 cursor-pointer"
               />
             </div>
           </div>
@@ -336,50 +400,55 @@
 
         <!-- PÁGINA 2 -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 class="text-sm font-bold text-indigo-300 uppercase tracking-wider">Página 2 — Vídeo do Convite</h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-indigo-300 uppercase tracking-wider">Página 2 — Vídeo do Convite</h2>
+            <span id="p2UploadStatus" class="text-[11px] font-semibold text-emerald-300"></span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="p2VideoUrl" class="block text-xs font-medium text-slate-300 mb-1">
-                Link direto do Vídeo MP4 (Supabase / Cloudinary)
+                Link direto do Vídeo MP4 (Supabase)
               </label>
               <input
                 id="p2VideoUrl"
                 type="url"
-                placeholder="https://seu-projeto.supabase.co/storage/v1/object/public/..."
-                oninput="handleUrlInput('p2')"
+                placeholder="https://...supabase.co/storage/v1/object/public/..."
+                oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <div>
               <label for="p2VideoFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar vídeo MP4 do computador
+                Enviar vídeo MP4 para o Supabase
               </label>
               <input
                 id="p2VideoFile"
                 type="file"
                 accept="video/*"
-                onchange="handleLocalVideoUpload(event)"
-                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700"
+                onchange="handleSupabaseFileUpload(event, 'p2')"
+                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer"
               />
             </div>
           </div>
 
-          <!-- Pré-visualização do Vídeo na Página 2 -->
           <div id="p2PreviewBox" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs font-semibold text-indigo-300">Pré-visualização do Vídeo (Página 2)</p>
               <button type="button" onclick="clearMedia('p2')" class="text-[11px] text-rose-300 hover:text-rose-200 px-2 py-0.5">Limpar</button>
             </div>
             <video id="adminVideoPreview" controls playsinline class="w-full max-h-64 rounded-lg bg-black"></video>
-            <p id="p2VideoNote" class="text-[11px] text-slate-400"></p>
+            <p id="p2VideoNote" class="text-[11px] text-slate-400 break-all"></p>
           </div>
         </section>
 
         <!-- PÁGINA 3 -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-emerald-300 uppercase tracking-wider">Página 3 — Arte Final + Círculos Clicáveis</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-emerald-300 uppercase tracking-wider">Página 3 — Arte Final + Círculos Clicáveis</h2>
+              <span id="p3UploadStatus" class="text-[11px] font-semibold text-emerald-300"></span>
+            </div>
             <button
               type="button"
               onclick="addHotspot()"
@@ -392,27 +461,27 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="p3ImageUrl" class="block text-xs font-medium text-slate-300 mb-1">
-                URL da Arte da Página 3
+                URL da Arte da Página 3 (Supabase)
               </label>
               <input
                 id="p3ImageUrl"
                 type="url"
-                placeholder="https://..."
-                oninput="handleUrlInput('p3')"
+                placeholder="https://...supabase.co/storage/v1/object/public/..."
+                oninput="syncAll()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <div>
               <label for="p3ImageFile" class="block text-xs font-medium text-slate-300 mb-1">
-                Ou selecionar arte do computador
+                Enviar arte para o Supabase
               </label>
               <input
                 id="p3ImageFile"
                 type="file"
                 accept="image/*"
-                onchange="handleLocalImageUpload(event, 'p3')"
-                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700"
+                onchange="handleSupabaseFileUpload(event, 'p3')"
+                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer"
               />
             </div>
           </div>
@@ -459,7 +528,7 @@
               class="w-full h-auto block hidden pointer-events-none"
             />
             <span id="editorStagePlaceholder" class="text-xs text-slate-500 p-6 text-center">
-              Carregue a imagem da arte da Página 3 (pelo computador ou URL) para visualizar e posicionar os círculos clicáveis.
+              Envie ou cole a URL da arte da Página 3 para visualizar e posicionar os círculos clicáveis.
             </span>
             <div id="editorHotspotsOverlay" class="absolute inset-0 pointer-events-none"></div>
           </div>
@@ -495,13 +564,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'convites_3paginas_v6';
+    const STORAGE_KEY = 'convites_3paginas_v7_supabase';
+    const SUPABASE_CONFIG_KEY = 'convitesconexoesmagia_sb_config';
     const DEFAULT_INVITE_MSG = 'Você acaba de receber o convite especial de {nome}! Clique no link abaixo para abrir:';
-
-    let p1DataUrl = '';
-    let p2DataUrl = '';
-    let p2FileName = '';
-    let p3DataUrl = '';
 
     let hotspots = [
       { id: 'hs-1', label: 'Confirmação de Presença', type: 'whatsapp', value: '', x: 35, y: 50, size: 22 },
@@ -513,73 +578,149 @@
     let savedProjects = [];
     let currentProjectId = null;
 
+    // -----------------------------------------------------------------------
+    // CONFIGURAÇÃO E UPLOAD SUPABASE STORAGE
+    // -----------------------------------------------------------------------
+    function loadSupabaseSettings() {
+      try {
+        const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          if (cfg.url) document.getElementById('sbUrl').value = cfg.url;
+          if (cfg.anonKey) document.getElementById('sbAnonKey').value = cfg.anonKey;
+          if (cfg.bucket) document.getElementById('sbBucket').value = cfg.bucket;
+        }
+      } catch (e) {}
+      updateSupabaseStatusBadge();
+    }
+
+    function saveSupabaseSettings() {
+      const cfg = {
+        url: document.getElementById('sbUrl').value.trim().replace(/\/+$/, ''),
+        anonKey: document.getElementById('sbAnonKey').value.trim(),
+        bucket: document.getElementById('sbBucket').value.trim() || 'convites-midia'
+      };
+      try {
+        localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+      updateSupabaseStatusBadge();
+      return cfg;
+    }
+
+    function updateSupabaseStatusBadge() {
+      const url = document.getElementById('sbUrl').value.trim();
+      const key = document.getElementById('sbAnonKey').value.trim();
+      const badge = document.getElementById('supabaseStatusBadge');
+      if (url && key) {
+        badge.textContent = 'Supabase Configurado ✓';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else {
+        badge.textContent = 'Preencha URL e Anon Key';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    function toggleSupabaseConfig() {
+      const panel = document.getElementById('supabaseConfigPanel');
+      panel.classList.toggle('hidden');
+    }
+
+    async function uploadFileToSupabase(file, folder) {
+      const cfg = saveSupabaseSettings();
+      if (!cfg.url || !cfg.anonKey) {
+        throw new Error('Preencha a URL do Projeto e a Anon Public Key do Supabase no topo do painel antes de enviar arquivos.');
+      }
+
+      const safeName = file.name
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9._-]+/g, '-');
+
+      const clientSlug = sanitizeSlug(document.getElementById('clientName').value) || 'convite';
+      const filePath = `${clientSlug}/${folder}/${Date.now()}-${safeName}`;
+      const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${filePath}`;
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'apikey': cfg.anonKey,
+          'Content-Type': file.type || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: file
+      });
+
+      if (!response.ok) {
+        const errorDetail = await response.text();
+        throw new Error(`Erro Supabase (${response.status}): ${errorDetail || 'Verifique o nome do bucket e as policies de INSERT/SELECT.'}`);
+      }
+
+      return `${cfg.url}/storage/v1/object/public/${encodeURIComponent(cfg.bucket)}/${filePath}`;
+    }
+
+    async function handleSupabaseFileUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const statusMap = {
+        p1: { el: 'p1UploadStatus', input: 'p1ImageUrl', folder: 'capa' },
+        p2: { el: 'p2UploadStatus', input: 'p2VideoUrl', folder: 'videos' },
+        p3: { el: 'p3UploadStatus', input: 'p3ImageUrl', folder: 'arte-p3' }
+      };
+
+      const meta = statusMap[target];
+      const statusEl = document.getElementById(meta.el);
+      statusEl.textContent = 'Enviando para o Supabase...';
+      statusEl.className = 'text-[11px] font-semibold text-amber-300 animate-pulse';
+
+      try {
+        const publicUrl = await uploadFileToSupabase(file, meta.folder);
+        document.getElementById(meta.input).value = publicUrl;
+        statusEl.textContent = 'Salvo no Supabase ✓';
+        statusEl.className = 'text-[11px] font-semibold text-emerald-300';
+        syncAll();
+      } catch (err) {
+        statusEl.textContent = 'Falha no envio';
+        statusEl.className = 'text-[11px] font-semibold text-rose-400';
+        alert(err.message);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // PERSISTÊNCIA LOCAL DA LISTA DE CONVITES
+    // -----------------------------------------------------------------------
     function loadInitialProjects() {
       try {
-        const rawV6 = localStorage.getItem(STORAGE_KEY);
-        if (rawV6 !== null) {
-          const parsedV6 = JSON.parse(rawV6);
-          if (Array.isArray(parsedV6)) {
-            return parsedV6;
-          }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
         }
       } catch (e) {}
-
-      // Migração única da v5 apenas quando ainda não existe registro na v6
-      try {
-        const rawV5 = localStorage.getItem('convites_3paginas_v5');
-        if (rawV5) {
-          const parsedV5 = JSON.parse(rawV5);
-          if (Array.isArray(parsedV5) && parsedV5.length > 0) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsedV5));
-            return parsedV5;
-          }
-        }
-      } catch (e) {}
-
       return [];
     }
 
     savedProjects = loadInitialProjects();
 
-    function saveStorageSafe(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
     function persistProjects() {
-      if (!saveStorageSafe(STORAGE_KEY, savedProjects)) {
-        const compact = savedProjects.map((p) => ({ ...p, p1Data: '', p2Data: '', p3Data: '' }));
-        savedProjects = compact;
-        if (!saveStorageSafe(STORAGE_KEY, compact)) {
-          try {
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
-          } catch (e) {}
-        }
-      }
-      // Garante que itens removidos não voltem da chave antiga v5
       try {
-        localStorage.removeItem('convites_3paginas_v5');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProjects));
       } catch (e) {}
     }
 
-    function formatInviteMessage(rawMsg, clientName) {
-      const cleanName = String(clientName || '').trim();
-      let base = String(rawMsg || '').trim();
-      if (!base) {
-        base = cleanName
-          ? `Você acaba de receber o convite especial de ${cleanName}! Clique no link abaixo para abrir:`
-          : 'Você acaba de receber o convite especial! Clique no link abaixo para abrir:';
-      } else if (base.includes('{nome}')) {
-        base = base.replace(/\{nome\}/g, cleanName || 'nosso convidado');
-      } else if (cleanName && !base.toLowerCase().includes(cleanName.toLowerCase())) {
-        base = `${base.replace(/[.!]+$/, '')} — ${cleanName}!`;
-      }
-      return base;
+    // -----------------------------------------------------------------------
+    // CODIFICAÇÃO / DECODIFICAÇÃO DO LINK COMPARTILHÁVEL
+    // -----------------------------------------------------------------------
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
     function decodePayload(str) {
@@ -604,112 +745,41 @@
         .replace(/^-+|-+$/g, '');
     }
 
-    // Comprime imagem selecionada do computador para caber bem no armazenamento e funcionar de forma fluida
-    function compressImageFile(file, maxWidth = 1080, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Falha ao ler imagem'));
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Imagem inválida'));
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-            const out = mime === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
-            resolve(out);
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleLocalImageUpload(event, target) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const compressed = await compressImageFile(file);
-        if (target === 'p1') {
-          p1DataUrl = compressed;
-        } else {
-          p3DataUrl = compressed;
-        }
-        syncAll();
-      } catch (err) {
-        alert('Não foi possível carregar essa imagem. Tente outro arquivo JPG ou PNG.');
+    function formatInviteMessage(rawMsg, clientName) {
+      const cleanName = String(clientName || '').trim();
+      let base = String(rawMsg || '').trim();
+      if (!base) {
+        base = cleanName
+          ? `Você acaba de receber o convite especial de ${cleanName}! Clique no link abaixo para abrir:`
+          : 'Você acaba de receber o convite especial! Clique no link abaixo para abrir:';
+      } else if (base.includes('{nome}')) {
+        base = base.replace(/\{nome\}/g, cleanName || 'nosso convidado');
+      } else if (cleanName && !base.toLowerCase().includes(cleanName.toLowerCase())) {
+        base = `${base.replace(/[.!]+$/, '')} — ${cleanName}!`;
       }
-    }
-
-    function handleLocalVideoUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      p2FileName = file.name;
-      // Cria URL temporária imediata para reprodução local
-      const blobUrl = URL.createObjectURL(file);
-      p2DataUrl = blobUrl;
-
-      // Para vídeos menores (até ~3.5 MB), também converte em dataURL para salvar junto com o convite no navegador
-      if (file.size <= 3.5 * 1024 * 1024) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          p2DataUrl = e.target.result;
-          syncAll();
-        };
-        reader.readAsDataURL(file);
-      }
-      syncAll();
-    }
-
-    function handleUrlInput(target) {
-      if (target === 'p1') {
-        if (document.getElementById('p1ImageUrl').value.trim()) p1DataUrl = '';
-      } else if (target === 'p2') {
-        if (document.getElementById('p2VideoUrl').value.trim()) {
-          p2DataUrl = '';
-          p2FileName = '';
-        }
-      } else if (target === 'p3') {
-        if (document.getElementById('p3ImageUrl').value.trim()) p3DataUrl = '';
-      }
-      syncAll();
+      return base;
     }
 
     function clearMedia(target) {
       if (target === 'p1') {
-        p1DataUrl = '';
         document.getElementById('p1ImageUrl').value = '';
-        document.getElementById('p1ImageFile').value = '';
+        document.getElementById('p1UploadStatus').textContent = '';
       } else if (target === 'p2') {
-        p2DataUrl = '';
-        p2FileName = '';
         document.getElementById('p2VideoUrl').value = '';
-        document.getElementById('p2VideoFile').value = '';
+        document.getElementById('p2UploadStatus').textContent = '';
       } else if (target === 'p3') {
-        p3DataUrl = '';
         document.getElementById('p3ImageUrl').value = '';
-        document.getElementById('p3ImageFile').value = '';
+        document.getElementById('p3UploadStatus').textContent = '';
       }
       syncAll();
     }
 
-    // Retorna o horário limite de 23:59:59 do dia do evento no fuso local
     function getEventDeadline(isoDate) {
       if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
       const [y, m, d] = isoDate.split('-').map(Number);
       return new Date(y, m - 1, d, 23, 59, 59, 999);
     }
 
-    // O convite fica ativo até às 23:59:59 do dia do evento
     function isEventExpired(isoDate) {
       const deadline = getEventDeadline(isoDate);
       if (!deadline) return false;
@@ -723,28 +793,20 @@
     }
 
     function getCurrentState() {
-      const name = document.getElementById('clientName').value.trim();
-      const eventDate = document.getElementById('eventDate').value.trim();
-      const theme = document.getElementById('clientTheme').value.trim();
-      const p1Url = document.getElementById('p1ImageUrl').value.trim();
-      const p1Cta = document.getElementById('p1CtaText').value.trim() || 'Clique aqui';
-      const p2Url = document.getElementById('p2VideoUrl').value.trim();
-      const p3Url = document.getElementById('p3ImageUrl').value.trim();
-      const msg = document.getElementById('inviteIntroMessage').value.trim() || DEFAULT_INVITE_MSG;
-
       return {
-        n: name,
-        d: eventDate,
-        t: theme,
-        msg: msg,
-        p1: p1DataUrl || p1Url,
-        cta: p1Cta,
-        v: p2Url || p2DataUrl,
-        p3: p3DataUrl || p3Url,
+        n: document.getElementById('clientName').value.trim(),
+        d: document.getElementById('eventDate').value.trim(),
+        t: document.getElementById('clientTheme').value.trim(),
+        msg: document.getElementById('inviteIntroMessage').value.trim() || DEFAULT_INVITE_MSG,
+        p1: document.getElementById('p1ImageUrl').value.trim(),
+        cta: document.getElementById('p1CtaText').value.trim() || 'Clique aqui',
+        v: document.getElementById('p2VideoUrl').value.trim(),
+        p3: document.getElementById('p3ImageUrl').value.trim(),
         hs: hotspots.map((h) => ({
-          l: h.label,
-          tp: h.type,
-          val: h.value,
+          id: h.id,
+          label: h.label,
+          type: h.type,
+          value: h.value,
           x: h.x,
           y: h.y,
           size: h.size
@@ -752,83 +814,23 @@
       };
     }
 
-    function getInviteSlug(state) {
-      return sanitizeSlug(state.n) || 'convite-especial';
-    }
-
-    function buildLinkPayload() {
-      const state = getCurrentState();
-      const slug = getInviteSlug(state);
+    function buildShareUrl(state) {
       const base = window.location.href.split('?')[0].split('#')[0];
-      return `${base}?convite=${encodeURIComponent(slug)}`;
+      const payload = encodePayload(state);
+      return `${base}?convite=${payload}`;
     }
 
-    function buildFullMessageWithLink() {
-      const state = getCurrentState();
-      const rawMsg = document.getElementById('inviteIntroMessage').value;
-      const msg = formatInviteMessage(rawMsg, state.n);
-      const link = buildLinkPayload();
-      return `${msg}
-${link}`;
-    }
-
-    function syncAll() {
-      const link = buildLinkPayload();
-      document.getElementById('shareUrlOutput').value = link;
-      document.getElementById('fullMessagePreview').value = buildFullMessageWithLink();
-
-      const p1Src = p1DataUrl || document.getElementById('p1ImageUrl').value.trim();
-      const p1Box = document.getElementById('p1PreviewThumb');
-      if (p1Src) {
-        document.getElementById('p1ThumbImg').src = p1Src;
-        document.getElementById('p1ThumbSource').textContent = p1DataUrl ? 'Imagem selecionada do computador (otimizada)' : p1Src;
-        p1Box.classList.remove('hidden');
-      } else {
-        p1Box.classList.add('hidden');
-      }
-
-      const p2Src = document.getElementById('p2VideoUrl').value.trim() || p2DataUrl;
-      const p2Box = document.getElementById('p2PreviewBox');
-      const vidPrev = document.getElementById('adminVideoPreview');
-      if (p2Src) {
-        vidPrev.src = p2Src;
-        let note = `Link do vídeo: ${p2Src}`;
-        if (p2DataUrl) {
-          note = p2DataUrl.startsWith('data:')
-            ? `Vídeo carregado (${p2FileName || 'arquivo local'}) e salvo no projeto.`
-            : `Vídeo carregado (${p2FileName || 'arquivo local'}). Para enviar em outros aparelhos com vídeos grandes, use também a URL do Supabase/Cloudinary.`;
-        }
-        document.getElementById('p2VideoNote').textContent = note;
-        p2Box.classList.remove('hidden');
-      } else {
-        vidPrev.removeAttribute('src');
-        p2Box.classList.add('hidden');
-      }
-
-      const p3Src = p3DataUrl || document.getElementById('p3ImageUrl').value.trim();
-      const stageImg = document.getElementById('editorStageImg');
-      const placeholder = document.getElementById('editorStagePlaceholder');
-      if (p3Src) {
-        stageImg.src = p3Src;
-        stageImg.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-      } else {
-        stageImg.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-      }
-
-      renderHotspotsEditor();
-      renderStageOverlay();
-    }
-
+    // -----------------------------------------------------------------------
+    // HOTSPOTS (CÍRCULOS CLICÁVEIS DA PÁGINA 3)
+    // -----------------------------------------------------------------------
     function addHotspot() {
-      const id = `hs-${Date.now()}`;
+      const id = 'hs-' + Date.now();
       hotspots.push({
         id,
-        label: `Link ${hotspots.length + 1}`,
-        type: 'gift_list',
+        label: 'Novo Link',
+        type: 'link',
         value: '',
-        x: 38,
+        x: 50,
         y: 50,
         size: 22
       });
@@ -844,417 +846,439 @@ ${link}`;
       syncAll();
     }
 
-    function getFieldLabelByType(type) {
-      if (type === 'whatsapp') return 'Número WhatsApp';
-      if (type === 'pix') return 'Chave PIX';
-      if (type === 'gift_list') return 'Link da Lista de Presente';
-      if (type === 'location') return 'Link da Localização (Maps / Waze)';
-      return 'Link (URL)';
-    }
-
     function updateHotspotField(id, field, val) {
-      const item = hotspots.find((h) => h.id === id);
-      if (!item) return;
-      if (field === 'x' || field === 'y') {
-        item[field] = Math.max(0, Math.min(100, Number(val) || 0));
-      } else if (field === 'size') {
-        item[field] = Math.max(6, Math.min(80, Number(val) || 20));
-      } else {
-        if (field === 'type') {
-          const prevDefault = ['Confirmação de Presença', 'PIX', 'Lista de Presentes', 'Localização'];
-          if (!item.label || prevDefault.includes(item.label)) {
-            if (val === 'whatsapp') item.label = 'Confirmação de Presença';
-            else if (val === 'pix') item.label = 'PIX';
-            else if (val === 'gift_list') item.label = 'Lista de Presentes';
-            else if (val === 'location') item.label = 'Localização';
-          }
-        }
-        item[field] = val;
-      }
+      const target = hotspots.find((h) => h.id === id);
+      if (!target) return;
+      target[field] = field === 'size' || field === 'x' || field === 'y' ? Number(val) : val;
       syncAll();
-    }
-
-    function selectActiveHotspot(id) {
-      activeHotspotId = id;
-      renderHotspotsEditor();
-      renderStageOverlay();
     }
 
     function handleStageClick(event) {
       if (!activeHotspotId) return;
       const stage = document.getElementById('editorStage');
       const rect = stage.getBoundingClientRect();
-      const clickX = ((event.clientX - rect.left) / rect.width) * 100;
-      const clickY = ((event.clientY - rect.top) / rect.height) * 100;
-
-      const item = hotspots.find((h) => h.id === activeHotspotId);
-      if (!item) return;
-
-      const radius = item.size / 2;
-      item.x = Math.max(0, Math.min(100 - item.size, Math.round(clickX - radius)));
-      item.y = Math.max(0, Math.min(100 - item.size, Math.round(clickY - radius)));
-      syncAll();
+      const xPct = Math.max(5, Math.min(95, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
+      const yPct = Math.max(5, Math.min(95, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+      const target = hotspots.find((h) => h.id === activeHotspotId);
+      if (target) {
+        target.x = xPct;
+        target.y = yPct;
+        syncAll();
+      }
     }
 
     function renderHotspotsEditor() {
-      const list = document.getElementById('hotspotsEditorList');
-      list.innerHTML = '';
+      const container = document.getElementById('hotspotsEditorList');
+      container.innerHTML = '';
 
-      hotspots.forEach((h) => {
-        const isActive = h.id === activeHotspotId;
-        const box = document.createElement('div');
-        box.className = `rounded-xl border p-3.5 space-y-3 transition ${
-          isActive ? 'bg-emerald-950/30 border-emerald-500' : 'bg-slate-950/70 border-slate-800'
+      hotspots.forEach((hs) => {
+        const isSelected = hs.id === activeHotspotId;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-3 border transition ${
+          isSelected
+            ? 'bg-emerald-950/30 border-emerald-500/70'
+            : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
         }`;
 
-        box.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
             <button
               type="button"
-              onclick="selectActiveHotspot('${h.id}')"
-              class="text-xs font-bold ${isActive ? 'text-emerald-300' : 'text-slate-200'} flex items-center gap-1.5"
+              onclick="activeHotspotId='${hs.id}'; syncAll();"
+              class="text-left text-xs font-bold ${isSelected ? 'text-emerald-300' : 'text-slate-200'}"
             >
-              <span>${isActive ? '⭕ Posicionando círculo:' : '⚪ Selecionar círculo:'}</span>
-              <span>${escapeHtml(h.label || 'Círculo de link')}</span>
+              ${isSelected ? '● [Selecionado] ' : '○ '}${hs.label || 'Círculo'} (${hs.x}%, ${hs.y}%)
             </button>
             <button
               type="button"
-              onclick="removeHotspot('${h.id}')"
-              class="text-xs text-rose-400 hover:text-rose-300 px-2 py-0.5"
+              onclick="removeHotspot('${hs.id}')"
+              class="text-[11px] text-rose-400 hover:text-rose-300"
             >
               Remover
             </button>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Função / Rótulo</label>
-              <input
-                type="text"
-                value="${escapeHtml(h.label)}"
-                oninput="updateHotspotField('${h.id}', 'label', this.value)"
-                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
-              />
-            </div>
-
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Ação ao Clicar</label>
-              <select
-                onchange="updateHotspotField('${h.id}', 'type', this.value)"
-                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
-              >
-                <option value="whatsapp" ${h.type === 'whatsapp' ? 'selected' : ''}>Confirmação de Presença (WhatsApp)</option>
-                <option value="pix" ${h.type === 'pix' ? 'selected' : ''}>Copiar Chave PIX</option>
-                <option value="gift_list" ${h.type === 'gift_list' ? 'selected' : ''}>Lista de Presente</option>
-                <option value="location" ${h.type === 'location' ? 'selected' : ''}>Localização</option>
-                <option value="url" ${h.type === 'url' ? 'selected' : ''}>Outro Link Externo</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">
-                ${getFieldLabelByType(h.type)}
-              </label>
-              <input
-                type="text"
-                value="${escapeHtml(h.value)}"
-                oninput="updateHotspotField('${h.id}', 'value', this.value)"
-                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
-              />
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value="${hs.label.replace(/"/g, '&quot;')}"
+              placeholder="Nome do botão"
+              oninput="updateHotspotField('${hs.id}', 'label', this.value)"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+            />
+            <select
+              onchange="updateHotspotField('${hs.id}', 'type', this.value)"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+            >
+              <option value="whatsapp" ${hs.type === 'whatsapp' ? 'selected' : ''}>WhatsApp / Presença</option>
+              <option value="pix" ${hs.type === 'pix' ? 'selected' : ''}>Copiar Chave PIX</option>
+              <option value="gift_list" ${hs.type === 'gift_list' ? 'selected' : ''}>Lista de Presentes (URL)</option>
+              <option value="location" ${hs.type === 'location' ? 'selected' : ''}>Localização / Maps (URL)</option>
+              <option value="link" ${hs.type === 'link' ? 'selected' : ''}>Outro Link (URL)</option>
+            </select>
+            <input
+              type="text"
+              value="${hs.value.replace(/"/g, '&quot;')}"
+              placeholder="${hs.type === 'pix' ? 'Chave PIX' : hs.type === 'whatsapp' ? '5531999999999 ou link wa.me' : 'https://...'}"
+              oninput="updateHotspotField('${hs.id}', 'value', this.value)"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+            />
           </div>
-
-          <div class="grid grid-cols-3 gap-2 text-[11px]">
-            <div>
-              <span class="text-slate-400">Esquerda (%)</span>
-              <input type="number" min="0" max="100" value="${h.x}" oninput="updateHotspotField('${h.id}', 'x', this.value)" class="w-full rounded bg-slate-900 border border-slate-700 px-2 py-1 text-white" />
-            </div>
-            <div>
-              <span class="text-slate-400">Topo (%)</span>
-              <input type="number" min="0" max="100" value="${h.y}" oninput="updateHotspotField('${h.id}', 'y', this.value)" class="w-full rounded bg-slate-900 border border-slate-700 px-2 py-1 text-white" />
-            </div>
-            <div>
-              <span class="text-slate-400">Tamanho do Círculo (%)</span>
-              <input type="number" min="6" max="80" value="${h.size}" oninput="updateHotspotField('${h.id}', 'size', this.value)" class="w-full rounded bg-slate-900 border border-slate-700 px-2 py-1 text-white" />
-            </div>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="text-[11px] text-slate-400">Tamanho do círculo:</span>
+            <input
+              type="range"
+              min="10"
+              max="45"
+              value="${hs.size}"
+              oninput="updateHotspotField('${hs.id}', 'size', this.value)"
+              class="flex-1 accent-emerald-500"
+            />
+            <span class="text-[11px] text-slate-300 w-8 text-right">${hs.size}%</span>
           </div>
         `;
-        list.appendChild(box);
+        container.appendChild(card);
       });
     }
 
-    function renderStageOverlay() {
+    function renderEditorStage(state) {
+      const img = document.getElementById('editorStageImg');
+      const placeholder = document.getElementById('editorStagePlaceholder');
       const overlay = document.getElementById('editorHotspotsOverlay');
+
+      if (state.p3) {
+        img.src = state.p3;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+
       overlay.innerHTML = '';
-
-      hotspots.forEach((h) => {
-        const isActive = h.id === activeHotspotId;
-        const circle = document.createElement('div');
-        circle.style.left = `${h.x}%`;
-        circle.style.top = `${h.y}%`;
-        circle.style.width = `${h.size}%`;
-        circle.style.aspectRatio = '1 / 1';
-        circle.className = `absolute rounded-full border-2 flex items-center justify-center text-[9px] font-bold px-1 text-center leading-tight ${
-          isActive
-            ? 'border-emerald-300 bg-emerald-400/20 text-white shadow-lg'
-            : 'border-white/75 bg-white/10 text-white/90'
+      state.hs.forEach((hs) => {
+        const isSelected = hs.id === activeHotspotId;
+        const dot = document.createElement('div');
+        dot.style.left = `${hs.x}%`;
+        dot.style.top = `${hs.y}%`;
+        dot.style.width = `${hs.size}%`;
+        dot.style.aspectRatio = '1 / 1';
+        dot.style.transform = 'translate(-50%, -50%)';
+        dot.className = `absolute rounded-full flex items-center justify-center text-[10px] font-bold text-center px-1 transition ${
+          isSelected
+            ? 'border-2 border-emerald-400 bg-emerald-400/30 text-white shadow-lg'
+            : 'border border-dashed border-amber-300/80 bg-amber-300/15 text-amber-100'
         }`;
-        circle.textContent = h.label;
-        overlay.appendChild(circle);
+        dot.textContent = hs.label;
+        overlay.appendChild(dot);
       });
     }
 
-    function copyInviteMessageWithLink() {
-      const text = buildFullMessageWithLink();
-      navigator.clipboard.writeText(text).then(() => {
-        const lbl = document.getElementById('copyMsgBtnLabel');
-        lbl.textContent = 'Mensagem + Link Copiados!';
-        setTimeout(() => { lbl.textContent = 'Copiar Mensagem + Link'; }, 2200);
-      });
+    // -----------------------------------------------------------------------
+    // SINCRONIZAÇÃO GERAL DO PAINEL
+    // -----------------------------------------------------------------------
+    function syncAll() {
+      const state = getCurrentState();
+
+      // Prévia Capa Página 1
+      const p1Box = document.getElementById('p1PreviewThumb');
+      if (state.p1) {
+        document.getElementById('p1ThumbImg').src = state.p1;
+        document.getElementById('p1ThumbSource').textContent = state.p1;
+        p1Box.classList.remove('hidden');
+      } else {
+        p1Box.classList.add('hidden');
+      }
+
+      // Prévia Vídeo Página 2
+      const p2Box = document.getElementById('p2PreviewBox');
+      const adminVideo = document.getElementById('adminVideoPreview');
+      if (state.v) {
+        if (adminVideo.getAttribute('src') !== state.v) {
+          adminVideo.src = state.v;
+        }
+        document.getElementById('p2VideoNote').textContent = state.v;
+        p2Box.classList.remove('hidden');
+      } else {
+        adminVideo.removeAttribute('src');
+        p2Box.classList.add('hidden');
+      }
+
+      renderHotspotsEditor();
+      renderEditorStage(state);
+
+      // Link e Mensagem WhatsApp
+      const shareUrl = buildShareUrl(state);
+      const formattedMsg = formatInviteMessage(state.msg, state.n);
+      document.getElementById('shareUrlOutput').value = shareUrl;
+      document.getElementById('fullMessagePreview').value = `${formattedMsg}
+${shareUrl}`;
+
+      renderSavedProjectsList();
     }
 
-    function copyShareUrl() {
-      const input = document.getElementById('shareUrlOutput');
-      input.select();
-      navigator.clipboard.writeText(input.value).then(() => {
-        const lbl = document.getElementById('copyBtnLabel');
-        lbl.textContent = 'Link Copiado!';
-        setTimeout(() => { lbl.textContent = 'Copiar Só o Link'; }, 2200);
-      });
+    // -----------------------------------------------------------------------
+    // GERENCIAMENTO DE PROJETOS SALVOS
+    // -----------------------------------------------------------------------
+    function saveCurrentProject() {
+      const state = getCurrentState();
+      if (!state.n) {
+        alert('Preencha o Nome do Cliente / Evento antes de salvar.');
+        document.getElementById('clientName').focus();
+        return;
+      }
+
+      const id = currentProjectId || 'proj-' + Date.now();
+      currentProjectId = id;
+      const entry = {
+        id,
+        updatedAt: new Date().toISOString(),
+        state
+      };
+
+      const idx = savedProjects.findIndex((p) => p.id === id);
+      if (idx >= 0) {
+        savedProjects[idx] = entry;
+      } else {
+        savedProjects.unshift(entry);
+      }
+
+      persistProjects();
+      renderSavedProjectsList();
+      alert('Convite salvo na lista com sucesso!');
     }
 
-    function previewAsGuest() {
-      renderGuestInvite(getCurrentState());
+    function loadProject(id) {
+      const found = savedProjects.find((p) => p.id === id);
+      if (!found || !found.state) return;
+      const s = found.state;
+      currentProjectId = found.id;
+
+      document.getElementById('clientName').value = s.n || '';
+      document.getElementById('eventDate').value = s.d || '';
+      document.getElementById('clientTheme').value = s.t || '';
+      document.getElementById('inviteIntroMessage').value = s.msg || DEFAULT_INVITE_MSG;
+      document.getElementById('p1ImageUrl').value = s.p1 || '';
+      document.getElementById('p1CtaText').value = s.cta || 'Clique aqui';
+      document.getElementById('p2VideoUrl').value = s.v || '';
+      document.getElementById('p3ImageUrl').value = s.p3 || '';
+      hotspots = Array.isArray(s.hs) && s.hs.length ? JSON.parse(JSON.stringify(s.hs)) : [];
+      activeHotspotId = hotspots[0] ? hotspots[0].id : null;
+
+      syncAll();
+    }
+
+    function deleteProject(id) {
+      savedProjects = savedProjects.filter((p) => p.id !== id);
+      if (currentProjectId === id) currentProjectId = null;
+      persistProjects();
+      renderSavedProjectsList();
+    }
+
+    function purgeUnnamedProjects() {
+      savedProjects = savedProjects.filter((p) => p.state && p.state.n && p.state.n.trim() !== '');
+      persistProjects();
+      renderSavedProjectsList();
+    }
+
+    function purgeExpiredProjects() {
+      savedProjects = savedProjects.filter((p) => !isEventExpired(p.state && p.state.d));
+      persistProjects();
+      renderSavedProjectsList();
+    }
+
+    function renderSavedProjectsList() {
+      const list = document.getElementById('savedProjectsList');
+      list.innerHTML = '';
+
+      if (!savedProjects.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500 py-3 text-center">Nenhum convite salvo ainda.</p>';
+        return;
+      }
+
+      savedProjects.forEach((proj) => {
+        const s = proj.state || {};
+        const expired = isEventExpired(s.d);
+        const item = document.createElement('div');
+        item.className = `rounded-xl p-3 border flex items-center justify-between gap-2 ${
+          expired ? 'bg-rose-950/20 border-rose-900/50' : 'bg-slate-950 border-slate-800'
+        }`;
+
+        item.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${s.n || '(Sem nome)'}</p>
+            <p class="text-[11px] text-slate-400">
+              ${s.d ? `Evento: ${formatDateBr(s.d)}` : 'Sem data'}
+              ${expired ? ' • <span class="text-rose-400 font-semibold">Expirado</span>' : ''}
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onclick="loadProject('${proj.id}')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white"
+            >
+              Abrir
+            </button>
+            <button
+              type="button"
+              onclick="deleteProject('${proj.id}')"
+              class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-rose-900 text-slate-300"
+            >
+              ✕
+            </button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
     }
 
     function resetFormBlank() {
       currentProjectId = null;
-      p1DataUrl = '';
-      p2DataUrl = '';
-      p2FileName = '';
-      p3DataUrl = '';
       document.getElementById('clientName').value = '';
       document.getElementById('eventDate').value = '';
       document.getElementById('clientTheme').value = '';
       document.getElementById('inviteIntroMessage').value = DEFAULT_INVITE_MSG;
       document.getElementById('p1ImageUrl').value = '';
-      document.getElementById('p1ImageFile').value = '';
       document.getElementById('p1CtaText').value = 'Clique aqui';
       document.getElementById('p2VideoUrl').value = '';
-      document.getElementById('p2VideoFile').value = '';
       document.getElementById('p3ImageUrl').value = '';
-      document.getElementById('p3ImageFile').value = '';
+      document.getElementById('p1UploadStatus').textContent = '';
+      document.getElementById('p2UploadStatus').textContent = '';
+      document.getElementById('p3UploadStatus').textContent = '';
+      hotspots = [
+        { id: 'hs-1', label: 'Confirmação de Presença', type: 'whatsapp', value: '', x: 35, y: 50, size: 22 },
+        { id: 'hs-2', label: 'PIX', type: 'pix', value: '', x: 35, y: 62, size: 22 },
+        { id: 'hs-3', label: 'Lista de Presentes', type: 'gift_list', value: '', x: 35, y: 74, size: 22 },
+        { id: 'hs-4', label: 'Localização', type: 'location', value: '', x: 35, y: 86, size: 22 }
+      ];
+      activeHotspotId = hotspots[0].id;
       syncAll();
     }
 
-    function saveCurrentProject() {
-      try {
-        const state = getCurrentState();
-        const safeSlug = getInviteSlug(state);
-        const vUrlInput = document.getElementById('p2VideoUrl').value.trim();
-        const savedVideo = vUrlInput || (p2DataUrl && !p2DataUrl.startsWith('blob:') ? p2DataUrl : '');
+    // -----------------------------------------------------------------------
+    // CÓPIA E EXPORTAÇÃO DO ARQUIVO HTML STANDALONE
+    // -----------------------------------------------------------------------
+    async function copyShareUrl() {
+      const url = document.getElementById('shareUrlOutput').value;
+      await navigator.clipboard.writeText(url);
+      const lbl = document.getElementById('copyBtnLabel');
+      lbl.textContent = 'Link Copiado ✓';
+      setTimeout(() => (lbl.textContent = 'Copiar Só o Link'), 2000);
+    }
 
-        const item = {
-          id: currentProjectId || `proj-${Date.now()}`,
-          slug: safeSlug,
-          name: state.n || 'Convite sem nome',
-          eventDate: state.d || '',
-          theme: state.t || '',
-          msg: state.msg || DEFAULT_INVITE_MSG,
-          p1Url: document.getElementById('p1ImageUrl').value.trim(),
-          p1Data: p1DataUrl || '',
-          cta: state.cta || 'Clique aqui',
-          vUrl: vUrlInput,
-          vData: (p2DataUrl && p2DataUrl.startsWith('data:')) ? p2DataUrl : '',
-          p3Url: document.getElementById('p3ImageUrl').value.trim(),
-          p3Data: p3DataUrl || '',
-          hs: Array.isArray(state.hs) ? state.hs : []
-        };
+    async function copyInviteMessageWithLink() {
+      const fullText = document.getElementById('fullMessagePreview').value;
+      await navigator.clipboard.writeText(fullText);
+      const lbl = document.getElementById('copyMsgBtnLabel');
+      lbl.textContent = 'Mensagem Copiada ✓';
+      setTimeout(() => (lbl.textContent = 'Copiar Mensagem + Link'), 2000);
+    }
 
-        if (currentProjectId) {
-          const idx = savedProjects.findIndex((p) => p.id === currentProjectId);
-          if (idx >= 0) savedProjects[idx] = item;
-          else savedProjects.unshift(item);
-        } else {
-          savedProjects.unshift(item);
-          currentProjectId = item.id;
+    function downloadStandaloneHtml() {
+      const state = getCurrentState();
+      const slug = sanitizeSlug(state.n) || 'convite';
+      const encoded = encodePayload(state);
+      const currentHtml = document.documentElement.outerHTML;
+      const injectedScript = `<script>window.__EMBEDDED_CONVITE__ = "${encoded}";<\/script>`;
+      const finalHtml = '<!DOCTYPE html>
+' + currentHtml.replace('</body>', `${injectedScript}
+</body>`);
+
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `convite-${slug}.html`;
+      a.click();
+    }
+
+    // -----------------------------------------------------------------------
+    // MODO CONVIDADO (3 PÁGINAS)
+    // -----------------------------------------------------------------------
+    function goToGuestPage(pageNum) {
+      const p1 = document.getElementById('guestPage1');
+      const p2 = document.getElementById('guestPage2');
+      const p3 = document.getElementById('guestPage3');
+      const video = document.getElementById('p2Video');
+
+      p1.classList.add('hidden');
+      p2.classList.add('hidden');
+      p3.classList.add('hidden');
+
+      if (pageNum === 1) {
+        if (video) video.pause();
+        p1.classList.remove('hidden');
+      } else if (pageNum === 2) {
+        p2.classList.remove('hidden');
+        if (video && video.getAttribute('src')) {
+          video.play().catch(() => {});
         }
-
-        const slugState = {
-          ...state,
-          v: savedVideo || state.v || ''
-        };
-
-        if (!saveStorageSafe(`convite_slug_${safeSlug}`, slugState)) {
-          const slugWithoutHeavyMedia = {
-            ...slugState,
-            p1: (slugState.p1 && !slugState.p1.startsWith('data:')) ? slugState.p1 : '',
-            v: (slugState.v && !slugState.v.startsWith('data:') && !slugState.v.startsWith('blob:')) ? slugState.v : '',
-            p3: (slugState.p3 && !slugState.p3.startsWith('data:')) ? slugState.p3 : ''
-          };
-          saveStorageSafe(`convite_slug_${safeSlug}`, slugWithoutHeavyMedia);
-        }
-
-        persistProjects();
-        renderSavedProjects();
-        syncAll();
-        alert('Projeto salvo na lista com sucesso!');
-      } catch (err) {
-        console.error('Erro ao salvar projeto:', err);
-        alert('Não foi possível salvar agora. Verifique se há espaço disponível no navegador.');
+      } else if (pageNum === 3) {
+        if (video) video.pause();
+        p3.classList.remove('hidden');
       }
     }
 
-    function loadSavedProject(id) {
-      const proj = savedProjects.find((p) => p.id === id);
-      if (!proj) return;
-      currentProjectId = proj.id;
-      document.getElementById('clientName').value = proj.name || '';
-      document.getElementById('eventDate').value = proj.eventDate || '';
-      document.getElementById('clientTheme').value = proj.theme || '';
-      document.getElementById('inviteIntroMessage').value = proj.msg || DEFAULT_INVITE_MSG;
-      document.getElementById('p1ImageUrl').value = proj.p1Url || '';
-      p1DataUrl = proj.p1Data || '';
-      document.getElementById('p1CtaText').value = proj.cta || 'Clique aqui';
-      document.getElementById('p2VideoUrl').value = proj.vUrl || '';
-      p2DataUrl = proj.vData || '';
-      p2FileName = proj.vData ? 'Vídeo salvo' : '';
-      document.getElementById('p3ImageUrl').value = proj.p3Url || '';
-      p3DataUrl = proj.p3Data || '';
+    function executeHotspotAction(hs) {
+      if (!hs || !hs.value) return;
+      const val = hs.value.trim();
 
-      if (Array.isArray(proj.hs)) {
-        hotspots = proj.hs.map((h, idx) => ({
-          id: `hs-${idx}-${Date.now()}`,
-          label: h.l,
-          type: h.tp,
-          value: h.val,
-          x: h.x,
-          y: h.y,
-          size: h.size || 22
-        }));
-        activeHotspotId = hotspots[0] ? hotspots[0].id : null;
-      }
-      syncAll();
-      renderSavedProjects();
-    }
-
-    function deleteSavedProject(id) {
-      const target = savedProjects.find((p) => p.id === id);
-      if (target) {
-        if (target.slug) {
-          try { localStorage.removeItem(`convite_slug_${target.slug}`); } catch (e) {}
-        }
-        if (target.name) {
-          try { localStorage.removeItem(`convite_slug_${sanitizeSlug(target.name)}`); } catch (e) {}
-        }
-      }
-      savedProjects = savedProjects.filter((p) => p.id !== id);
-      if (currentProjectId === id) {
-        currentProjectId = null;
-      }
-      persistProjects();
-      renderSavedProjects();
-    }
-
-    function renderSavedProjects() {
-      const container = document.getElementById('savedProjectsList');
-      container.innerHTML = '';
-      if (savedProjects.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum projeto salvo ainda.</p>';
+      if (hs.type === 'pix') {
+        navigator.clipboard.writeText(val).catch(() => {});
+        const toast = document.getElementById('p3Toast');
+        toast.textContent = `Chave PIX copiada: ${val}`;
+        toast.classList.remove('opacity-0');
+        setTimeout(() => toast.classList.add('opacity-0'), 3200);
         return;
       }
-      savedProjects.forEach((p) => {
-        const expired = isEventExpired(p.eventDate);
-        const dateLabel = formatDateBr(p.eventDate);
-        const statusBadge = expired
-          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-950 border border-rose-700/60 text-rose-300 text-[10px] font-semibold">Passou das 23:59 — pode excluir</span>'
-          : (dateLabel ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 text-[10px] font-semibold">Válido até 23:59 de ${escapeHtml(dateLabel)}</span>` : '<span class="ml-1.5 text-[10px] text-slate-500">Sem data limite</span>');
 
-        const row = document.createElement('div');
-        row.className = `rounded-xl border p-3 flex items-center justify-between gap-2 ${
-          expired ? 'border-rose-800/70 bg-rose-950/20' : 'border-slate-800 bg-slate-950/70'
-        }`;
-        row.innerHTML = `
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center">
-              <p class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</p>
-              ${statusBadge}
-            </div>
-            <p class="text-[11px] text-slate-400 truncate">${escapeHtml(p.theme || 'Sem tema')}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="loadSavedProject('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Abrir</button>
-            <button type="button" onclick="deleteSavedProject('${p.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 text-rose-200">✕</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function purgeUnnamedProjects() {
-      const unnamed = savedProjects.filter((p) => !p.name || p.name.trim() === '' || p.name.trim() === 'Convite sem nome');
-      if (unnamed.length === 0) {
-        alert('Não há itens "Convite sem nome" para remover.');
+      if (hs.type === 'whatsapp') {
+        const digits = val.replace(/\D/g, '');
+        const url = val.startsWith('http')
+          ? val
+          : `https://wa.me/${digits}?text=${encodeURIComponent('Olá! Gostaria de confirmar minha presença no evento.')}`;
+        window.open(url, '_blank', 'noopener');
         return;
       }
-      if (!confirm(`Remover ${unnamed.length} item(ns) "Convite sem nome"?`)) return;
-      unnamed.forEach((p) => {
-        if (p.slug) {
-          try { localStorage.removeItem(`convite_slug_${p.slug}`); } catch (e) {}
-        }
-      });
-      savedProjects = savedProjects.filter((p) => p.name && p.name.trim() !== '' && p.name.trim() !== 'Convite sem nome');
-      persistProjects();
-      renderSavedProjects();
+
+      const targetUrl = val.startsWith('http') ? val : `https://${val}`;
+      window.open(targetUrl, '_blank', 'noopener');
     }
 
-    function purgeExpiredProjects() {
-      const expiredList = savedProjects.filter((p) => isEventExpired(p.eventDate));
-      if (expiredList.length === 0) {
-        alert('Não há convites expirados (após 23:59 do dia do evento) para excluir.');
-        return;
-      }
-      if (!confirm(`Excluir ${expiredList.length} convite(s) que já passaram das 23:59 do dia do evento?`)) return;
-      expiredList.forEach((p) => {
-        if (p.slug) {
-          try { localStorage.removeItem(`convite_slug_${p.slug}`); } catch (e) {}
-        }
-      });
-      savedProjects = savedProjects.filter((p) => !isEventExpired(p.eventDate));
-      persistProjects();
-      renderSavedProjects();
-    }
-
-    function showGuestExpiredScreen(state) {
-      document.getElementById('guestPage1').classList.add('hidden');
-      document.getElementById('guestPage2').classList.add('hidden');
-      document.getElementById('guestPage3').classList.add('hidden');
-      const vid = document.getElementById('p2Video');
-      if (vid && !vid.paused) vid.pause();
-
-      const expiredEl = document.getElementById('guestExpiredScreen');
-      expiredEl.classList.remove('hidden');
-
-      const formattedDate = formatDateBr(state && state.d);
-      document.getElementById('guestExpiredDateInfo').textContent = formattedDate
-        ? `Evento de ${formattedDate} — encerrado às 23:59.`
-        : '';
-    }
-
-    function renderGuestInvite(state) {
+    function openGuestMode(state, isPreview = false) {
       document.getElementById('adminPanel').classList.add('hidden');
       document.getElementById('guestView').classList.remove('hidden');
 
-      updateGuestMetaTitle(state.n, new URLSearchParams(window.location.search).get('convite') || '');
+      if (state.n) {
+        document.title = `Convite — ${state.n} | convitesconexoesmagia`;
+      }
 
-      // Se o convite já passou das 23:59 do dia do evento, exibe tela de encerrado para o convidado
-      if (isEventExpired(state.d)) {
-        showGuestExpiredScreen(state);
+      if (isPreview) {
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.textContent = '← Voltar ao Painel';
+        backBtn.className = 'fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full bg-slate-900/90 border border-white/20 text-xs font-semibold text-white shadow-lg';
+        backBtn.onclick = () => {
+          const video = document.getElementById('p2Video');
+          if (video) video.pause();
+          backBtn.remove();
+          document.getElementById('guestView').classList.add('hidden');
+          document.getElementById('adminPanel').classList.remove('hidden');
+        };
+        document.body.appendChild(backBtn);
+      }
+
+      if (!isPreview && isEventExpired(state.d)) {
+        document.getElementById('guestPage1').classList.add('hidden');
+        document.getElementById('guestPage2').classList.add('hidden');
+        document.getElementById('guestPage3').classList.add('hidden');
+        document.getElementById('guestExpiredScreen').classList.remove('hidden');
+        if (state.d) {
+          document.getElementById('guestExpiredDateInfo').textContent = `Data do evento: ${formatDateBr(state.d)}`;
+        }
         return;
       }
 
-      document.getElementById('guestExpiredScreen').classList.add('hidden');
-
+      // Página 1
       const p1Img = document.getElementById('p1Image');
       const p1Fallback = document.getElementById('p1FallbackBg');
       if (state.p1) {
@@ -1268,19 +1292,23 @@ ${link}`;
       }
       document.getElementById('p1ButtonText').textContent = state.cta || 'Clique aqui';
 
-      const p2Video = document.getElementById('p2Video');
+      // Página 2
+      const p2Vid = document.getElementById('p2Video');
       const p2Empty = document.getElementById('p2VideoEmpty');
       if (state.v) {
-        p2Video.src = state.v;
-        p2Video.classList.remove('hidden');
+        p2Vid.src = state.v;
+        p2Vid.classList.remove('hidden');
         p2Empty.classList.add('hidden');
       } else {
-        p2Video.classList.add('hidden');
+        p2Vid.removeAttribute('src');
+        p2Vid.classList.add('hidden');
         p2Empty.classList.remove('hidden');
       }
 
+      // Página 3
       const p3Img = document.getElementById('p3ArtImage');
       const p3Fallback = document.getElementById('p3FallbackArt');
+      const layer = document.getElementById('p3HotspotsLayer');
       if (state.p3) {
         p3Img.src = state.p3;
         p3Img.classList.remove('hidden');
@@ -1290,260 +1318,44 @@ ${link}`;
         p3Fallback.classList.remove('hidden');
       }
 
-      const layer = document.getElementById('p3HotspotsLayer');
       layer.innerHTML = '';
-      (state.hs || []).forEach((h) => {
-        const el = document.createElement(h.tp === 'pix' ? 'button' : 'a');
-        el.style.left = `${h.x}%`;
-        el.style.top = `${h.y}%`;
-        el.style.width = `${h.size}%`;
-        el.style.aspectRatio = '1 / 1';
-        el.title = h.l || '';
-        el.className = 'absolute block cursor-pointer rounded-full bg-transparent active:bg-white/20 transition';
-
-        if (h.tp === 'pix') {
-          el.type = 'button';
-          el.onclick = () => {
-            if (!h.val) return;
-            navigator.clipboard.writeText(h.val).then(() => {
-              const toast = document.getElementById('p3Toast');
-              toast.style.opacity = '1';
-              setTimeout(() => { toast.style.opacity = '0'; }, 2400);
-            });
-          };
-        } else if (h.tp === 'whatsapp') {
-          const phone = String(h.val || '').replace(/\D/g, '');
-          el.href = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(`Olá! Confirmo minha presença no convite de ${state.n || ''}.`)}` : '#';
-          el.target = '_blank';
-          el.rel = 'noopener noreferrer';
-        } else {
-          el.href = h.val || '#';
-          el.target = '_blank';
-          el.rel = 'noopener noreferrer';
-        }
-
-        layer.appendChild(el);
+      (state.hs || []).forEach((hs) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', hs.label || 'Link do convite');
+        btn.style.left = `${hs.x}%`;
+        btn.style.top = `${hs.y}%`;
+        btn.style.width = `${hs.size}%`;
+        btn.style.aspectRatio = '1 / 1';
+        btn.style.transform = 'translate(-50%, -50%)';
+        btn.className = 'absolute rounded-full bg-transparent cursor-pointer focus:outline-none';
+        btn.onclick = () => executeHotspotAction(hs);
+        layer.appendChild(btn);
       });
 
       goToGuestPage(1);
     }
 
-    function goToGuestPage(pageNum) {
-      const p1 = document.getElementById('guestPage1');
-      const p2 = document.getElementById('guestPage2');
-      const p3 = document.getElementById('guestPage3');
-      const vid = document.getElementById('p2Video');
-
-      p1.classList.add('hidden');
-      p2.classList.add('hidden');
-      p3.classList.add('hidden');
-
-      if (pageNum === 1) {
-        if (vid && !vid.paused) vid.pause();
-        p1.classList.remove('hidden');
-      } else if (pageNum === 2) {
-        p2.classList.remove('hidden');
-        if (vid && vid.src) {
-          vid.currentTime = 0;
-          vid.play().catch(() => {});
-        }
-      } else if (pageNum === 3) {
-        if (vid && !vid.paused) vid.pause();
-        p3.classList.remove('hidden');
-      }
+    function previewAsGuest() {
+      openGuestMode(getCurrentState(), true);
     }
 
-    function downloadStandaloneHtml() {
-      const state = getCurrentState();
-      const fileName = `${sanitizeSlug(state.n) || 'convite'}.html`;
-      const serialized = JSON.stringify({
-        ...state,
-        v: (state.v && !state.v.startsWith('blob:')) ? state.v : ''
-      }).replace(/<\//g, '<\/');
-
-      const standalone = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Convite — ${escapeHtml(state.n || 'Especial')}</title>
-  <script src="https://cdn.tailwindcss.com"><\/script>
-  <style>
-    @keyframes pulseGentle { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-    .animate-pulse-gentle { animation: pulseGentle 2.2s ease-in-out infinite; }
-  </style>
-</head>
-<body class="bg-black text-slate-100 min-h-screen flex items-center justify-center p-0 sm:p-4">
-  <main class="w-full max-w-[430px] min-h-screen sm:min-h-[760px] bg-slate-950 sm:rounded-[2rem] sm:border sm:border-white/15 overflow-hidden shadow-2xl relative flex flex-col justify-between">
-    <section id="gexp" class="hidden w-full min-h-screen sm:min-h-[760px] bg-slate-950 flex flex-col items-center justify-center p-8 text-center space-y-3">
-      <h2 class="text-2xl font-bold text-white">Convite Encerrado</h2>
-      <p class="text-sm text-slate-300">Este convite ficou disponível até às 23:59 do dia do evento.</p>
-    </section>
-
-    <section id="gp1" class="relative w-full min-h-screen sm:min-h-[760px] flex flex-col items-center justify-end bg-slate-900">
-      ${state.p1 ? `<img src="${escapeHtml(state.p1)}" alt="Capa" class="absolute inset-0 w-full h-full object-cover" />` : ''}
-      <div class="relative z-10 w-full p-8 pb-14 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col items-center">
-        <button type="button" onclick="showPage(2)" class="animate-pulse-gentle px-8 py-4 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-base shadow-xl">
-          ${escapeHtml(state.cta || 'Clique aqui')}
-        </button>
-      </div>
-    </section>
-
-    <section id="gp2" class="hidden relative w-full min-h-screen sm:min-h-[760px] bg-black flex flex-col justify-between">
-      <div class="flex-1 flex items-center justify-center bg-black">
-        ${(state.v && !state.v.startsWith('blob:')) ? `<video id="gvid" src="${escapeHtml(state.v)}" controls playsinline class="w-full max-h-[82vh] object-contain bg-black"></video>` : '<p class="text-sm text-slate-400">Cole a URL do vídeo MP4 (Supabase/Cloudinary) para reproduzir aqui</p>'}
-      </div>
-      <div class="p-4 bg-slate-950 border-t border-white/10 flex items-center justify-between gap-3">
-        <button type="button" onclick="showPage(1)" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">← Voltar</button>
-        <button type="button" onclick="showPage(3)" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 text-sm font-bold text-white">Continuar →</button>
-      </div>
-    </section>
-
-    <section id="gp3" class="hidden relative w-full min-h-screen sm:min-h-[760px] bg-slate-950 flex flex-col justify-between">
-      <div class="flex-1 flex items-center justify-center p-2">
-        <div class="relative w-full overflow-hidden rounded-2xl">
-          ${state.p3 ? `<img src="${escapeHtml(state.p3)}" alt="Informações" class="w-full h-auto block" />` : ''}
-          <div id="glayer" class="absolute inset-0"></div>
-        </div>
-      </div>
-      <div class="p-3 bg-slate-950 border-t border-white/10 flex items-center justify-between">
-        <button type="button" onclick="showPage(2)" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">← Rever Vídeo</button>
-        <span id="gtoast" class="text-xs font-semibold text-amber-300 opacity-0 transition">Chave PIX copiada!</span>
-      </div>
-    </section>
-  </main>
-  <script>
-    const DATA = ${serialized};
-    if (DATA.d && /^\d{4}-\d{2}-\d{2}$/.test(DATA.d)) {
-      const [y, m, day] = DATA.d.split('-').map(Number);
-      const deadline = new Date(y, m - 1, day, 23, 59, 59, 999);
-      if (Date.now() > deadline.getTime()) {
-        document.getElementById('gexp').classList.remove('hidden');
-        document.getElementById('gp1').classList.add('hidden');
-      }
-    }
-    const layer = document.getElementById('glayer');
-    (DATA.hs || []).forEach((h) => {
-      const el = document.createElement(h.tp === 'pix' ? 'button' : 'a');
-      el.style.left = h.x + '%';
-      el.style.top = h.y + '%';
-      el.style.width = h.size + '%';
-      el.style.aspectRatio = '1 / 1';
-      el.className = 'absolute block cursor-pointer rounded-full bg-transparent active:bg-white/20';
-      if (h.tp === 'pix') {
-        el.type = 'button';
-        el.onclick = () => {
-          if (!h.val) return;
-          navigator.clipboard.writeText(h.val).then(() => {
-            const t = document.getElementById('gtoast');
-            t.style.opacity = '1';
-            setTimeout(() => { t.style.opacity = '0'; }, 2400);
-          });
-        };
-      } else if (h.tp === 'whatsapp') {
-        const phone = String(h.val || '').replace(/\D/g, '');
-        el.href = phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Olá! Confirmo minha presença.') : '#';
-        el.target = '_blank';
-      } else {
-        el.href = h.val || '#';
-        el.target = '_blank';
-      }
-      layer.appendChild(el);
-    });
-    function showPage(n) {
-      ['gp1','gp2','gp3'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i + 1 !== n));
-      const v = document.getElementById('gvid');
-      if (v) { if (n === 2) { v.currentTime = 0; v.play().catch(()=>{}); } else { v.pause(); } }
-    }
-  <\/script>
-</body>
-</html>`;
-
-      const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function updateGuestMetaTitle(name, slug) {
-      const niceName = String(name || '').trim() || (slug ? slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Convite Especial');
-      document.title = `Convite — ${niceName}`;
-      const ogTitle = document.querySelector('meta[property="og:title"]');
-      if (ogTitle) ogTitle.setAttribute('content', `Convite — ${niceName}`);
-    }
-
+    // -----------------------------------------------------------------------
+    // INICIALIZAÇÃO
+    // -----------------------------------------------------------------------
     (function init() {
       const params = new URLSearchParams(window.location.search);
-      const slugParam = params.get('convite');
-      const token = params.get('c');
+      const encodedParam = params.get('convite') || window.__EMBEDDED_CONVITE__;
 
-      if (slugParam || token) {
-        document.getElementById('adminPanel').classList.add('hidden');
-        document.getElementById('guestView').classList.remove('hidden');
-        updateGuestMetaTitle('', slugParam);
-      }
-
-      if (slugParam) {
-        try {
-          const rawBySlug = localStorage.getItem(`convite_slug_${sanitizeSlug(slugParam)}`);
-          if (rawBySlug) {
-            const parsed = JSON.parse(rawBySlug);
-            updateGuestMetaTitle(parsed.n, slugParam);
-            renderGuestInvite(parsed);
-            return;
-          }
-          const matched = savedProjects.find((p) => (p.slug || sanitizeSlug(p.name)) === sanitizeSlug(slugParam));
-          if (matched) {
-            updateGuestMetaTitle(matched.name, slugParam);
-            renderGuestInvite({
-              n: matched.name,
-              d: matched.eventDate || '',
-              t: matched.theme,
-              msg: matched.msg,
-              p1: matched.p1Data || matched.p1Url || '',
-              cta: matched.cta || 'Clique aqui',
-              v: matched.vUrl || matched.vData || '',
-              p3: matched.p3Data || matched.p3Url || '',
-              hs: matched.hs || []
-            });
-            return;
-          }
-        } catch (e) {}
-      }
-
-      if (token) {
-        const payload = decodePayload(token);
-        if (payload) {
-          updateGuestMetaTitle(payload.n, '');
-          renderGuestInvite(payload);
+      if (encodedParam) {
+        const decoded = decodePayload(encodedParam);
+        if (decoded) {
+          openGuestMode(decoded, false);
           return;
         }
       }
 
-      if (slugParam || token) {
-        document.getElementById('p1FallbackTitle').textContent = slugParam
-          ? `Convite — ${slugParam.replace(/-/g, ' ')}`
-          : 'Convite Especial';
-        document.getElementById('p1FallbackBg').classList.remove('hidden');
-        return;
-      }
-
-      document.getElementById('clientTheme').value = '';
-      renderSavedProjects();
+      loadSupabaseSettings();
       syncAll();
     })();
   </script>
