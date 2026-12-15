@@ -155,7 +155,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODO 2: PAINEL DE CRIAÇÃO (APENAS VOCÊ VÊ)                            -->
+  <!-- MODO 2: PAINEL DE CRIAÇÃO (APENAS VOCÊ VÊ; REMOVIDO NO MODO CONVIDADO) -->
   <!-- ===================================================================== -->
   <div id="adminPanel" class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
     <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
@@ -208,7 +208,7 @@
         <div>
           <h2 class="text-sm font-bold text-indigo-200">Entrega Pronta para Enviar no WhatsApp</h2>
           <p class="text-xs text-slate-300">
-            Os links gerados com <strong>?convite=...</strong> abrem direto na tela do convidado (sem mostrar o painel de criação) e permanecem ativos até às <strong>23:59</strong> do dia do evento.
+            Os links gerados com <strong>?convite=...</strong> abrem direto na tela do convidado (sem login e sem mostrar o painel de criação) e permanecem ativos até às <strong>23:59</strong> do dia do evento.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -302,20 +302,6 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="sbProjectUrl" class="block text-xs font-medium text-slate-300 mb-1">
-                Supabase Project URL
-              </label>
-              <input
-                id="sbProjectUrl"
-                type="url"
-                value="https://uevgfzuosfudlokwkoxr.supabase.co"
-                placeholder="https://uevgfzuosfudlokwkoxr.supabase.co"
-                oninput="saveSupabaseConfig()"
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-
-            <div>
               <label for="sbAnonKey" class="block text-xs font-medium text-slate-300 mb-1">
                 Supabase Anon / Publishable Key *
               </label>
@@ -323,6 +309,19 @@
                 id="sbAnonKey"
                 type="password"
                 placeholder="Cole aqui a chave anon public do Supabase (eyJ...)"
+                oninput="saveSupabaseConfig()"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+
+            <div>
+              <label for="sbEmbeddedAnonKey" class="block text-xs font-medium text-slate-300 mb-1">
+                Chave Pública Embutida p/ Convidados (Opcional)
+              </label>
+              <input
+                id="sbEmbeddedAnonKey"
+                type="text"
+                placeholder="Se preencher, celulares abrem ?convite= sem configurar"
                 oninput="saveSupabaseConfig()"
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
               />
@@ -646,38 +645,64 @@
     const SB_CONFIG_KEY = 'convites_supabase_config_v1';
     const DEFAULT_SB_URL = 'https://uevgfzuosfudlokwkoxr.supabase.co';
     const DEFAULT_SB_BUCKET = 'convites-media';
+    const EMBEDDED_PUBLIC_ANON_KEY = '';
 
     let sbConfig = {
       enabled: true,
       url: DEFAULT_SB_URL,
-      anonKey: '',
+      anonKey: EMBEDDED_PUBLIC_ANON_KEY,
+      embeddedKey: EMBEDDED_PUBLIC_ANON_KEY,
       table: 'convites',
       bucket: DEFAULT_SB_BUCKET
     };
+
+    function isGuestModeUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return Boolean(params.get('convite') || params.get('c'));
+    }
+
+    function isolateGuestDom() {
+      const panel = document.getElementById('adminPanel');
+      if (panel) {
+        panel.remove();
+      }
+      const guestView = document.getElementById('guestView');
+      if (guestView) {
+        guestView.classList.remove('hidden');
+      }
+    }
 
     function loadSupabaseConfig() {
       try {
         const raw = localStorage.getItem(SB_CONFIG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const savedEmbedded = String(parsed.embeddedKey || EMBEDDED_PUBLIC_ANON_KEY || '').trim();
+          const savedAnon = String(parsed.anonKey || savedEmbedded || '').trim();
           sbConfig = {
             enabled: parsed.enabled !== undefined ? Boolean(parsed.enabled) : true,
             url: String(parsed.url || DEFAULT_SB_URL).trim().replace(/\/+$/, ''),
-            anonKey: String(parsed.anonKey || '').trim(),
+            anonKey: savedAnon,
+            embeddedKey: savedEmbedded,
             table: String(parsed.table || 'convites').trim() || 'convites',
             bucket: String(parsed.bucket || DEFAULT_SB_BUCKET).trim() || DEFAULT_SB_BUCKET
           };
+        } else if (EMBEDDED_PUBLIC_ANON_KEY) {
+          sbConfig.anonKey = EMBEDDED_PUBLIC_ANON_KEY;
+          sbConfig.embeddedKey = EMBEDDED_PUBLIC_ANON_KEY;
         }
       } catch (e) {}
 
       const togEl = document.getElementById('sbEnabledToggle');
       const urlEl = document.getElementById('sbProjectUrl');
       const keyEl = document.getElementById('sbAnonKey');
+      const embEl = document.getElementById('sbEmbeddedAnonKey');
       const tblEl = document.getElementById('sbTableName');
       const bktEl = document.getElementById('sbBucketName');
       if (togEl) togEl.checked = sbConfig.enabled !== false;
       if (urlEl) urlEl.value = sbConfig.url || DEFAULT_SB_URL;
       if (keyEl) keyEl.value = sbConfig.anonKey || '';
+      if (embEl) embEl.value = sbConfig.embeddedKey || '';
       if (tblEl) tblEl.value = sbConfig.table || 'convites';
       if (bktEl) bktEl.value = sbConfig.bucket || DEFAULT_SB_BUCKET;
       updateSupabaseStatusBadge();
@@ -687,13 +712,19 @@
       const togEl = document.getElementById('sbEnabledToggle');
       const urlEl = document.getElementById('sbProjectUrl');
       const keyEl = document.getElementById('sbAnonKey');
+      const embEl = document.getElementById('sbEmbeddedAnonKey');
       const tblEl = document.getElementById('sbTableName');
       const bktEl = document.getElementById('sbBucketName');
+
+      const typedKey = keyEl ? keyEl.value.trim() : '';
+      const typedEmbedded = embEl ? embEl.value.trim() : '';
+      const effectiveKey = typedKey || typedEmbedded || EMBEDDED_PUBLIC_ANON_KEY;
 
       sbConfig = {
         enabled: togEl ? Boolean(togEl.checked) : true,
         url: urlEl ? urlEl.value.trim().replace(/\/+$/, '') : DEFAULT_SB_URL,
-        anonKey: keyEl ? keyEl.value.trim() : '',
+        anonKey: effectiveKey,
+        embeddedKey: typedEmbedded,
         table: (tblEl && tblEl.value.trim()) ? tblEl.value.trim() : 'convites',
         bucket: (bktEl && bktEl.value.trim()) ? bktEl.value.trim() : DEFAULT_SB_BUCKET
       };
@@ -800,14 +831,12 @@
       const recordId = String(item.id || item.slug);
       const cleanSlug = String(item.slug || '');
 
-      // Estrutura exata da sua tabela public.convites (id text, slug text, dados jsonb)
       const dadosRow = {
         id: recordId,
         slug: cleanSlug,
         dados: payloadData
       };
 
-      // Estrutura alternativa caso a tabela use coluna 'payload'
       const payloadColumnRow = {
         id: recordId,
         slug: cleanSlug,
@@ -833,7 +862,6 @@
 
       const baseTableEndpoint = `${sbConfig.url}/rest/v1/${encodeURIComponent(sbConfig.table)}`;
 
-      // Verifica se já existe registro com esse slug para atualizar (PATCH) ou inserir (POST)
       let existingRowId = null;
       try {
         const lookupResp = await fetch(
@@ -885,7 +913,6 @@
 
       const firstError = await parseSupabaseError(resp);
 
-      // Se a tabela não tiver a coluna 'dados', tenta enviar usando 'payload'
       if (resp.status === 400 || resp.status === 42703) {
         const fallbackResp = await fetch(baseTableEndpoint, {
           method: 'POST',
@@ -1618,7 +1645,6 @@ ${link}`;
         let state = getCurrentState();
         const safeSlug = getInviteSlug(state);
 
-        // Se ainda houver imagem ou vídeo em base64/blob e o Supabase Storage estiver pronto, sobe agora antes de salvar
         if (isSupabaseStorageReady()) {
           if (p1DataUrl && p1DataUrl.startsWith('data:')) {
             const url1 = await uploadBlobToSupabaseStorage(dataUrlToBlob(p1DataUrl), safeSlug, 'capa-p1.jpg');
@@ -1851,15 +1877,13 @@ ${link}`;
     }
 
     function showGuestLoadingScreen() {
-      document.getElementById('adminPanel').classList.add('hidden');
-      document.getElementById('guestView').classList.remove('hidden');
+      isolateGuestDom();
       hideAllGuestScreens();
       document.getElementById('guestLoadingScreen').classList.remove('hidden');
     }
 
     function showGuestNotFoundScreen(slug) {
-      document.getElementById('adminPanel').classList.add('hidden');
-      document.getElementById('guestView').classList.remove('hidden');
+      isolateGuestDom();
       hideAllGuestScreens();
       const niceName = slug ? slug.replace(/-/g, ' ') : '';
       document.getElementById('guestNotFoundTitle').textContent = niceName
@@ -1883,8 +1907,12 @@ ${link}`;
     }
 
     function renderGuestInvite(state) {
-      document.getElementById('adminPanel').classList.add('hidden');
-      document.getElementById('guestView').classList.remove('hidden');
+      if (isGuestModeUrl()) {
+        isolateGuestDom();
+      } else {
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('guestView').classList.remove('hidden');
+      }
 
       updateGuestMetaTitle(state.n, new URLSearchParams(window.location.search).get('convite') || '');
 
@@ -2134,6 +2162,7 @@ ${link}`;
       loadSupabaseConfig();
 
       if (slugParam || token) {
+        isolateGuestDom();
         updateGuestMetaTitle('', slugParam);
         showGuestLoadingScreen();
       }
