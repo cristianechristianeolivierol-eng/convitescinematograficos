@@ -483,7 +483,7 @@
             <div class="flex items-center gap-1.5">
               <button
                 type="button"
-                onclick="purgeUnnamedProjects()"
+                onclick="deleteUnnamedProjects()"
                 class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
               >
                 Limpar Sem Nome
@@ -527,10 +527,47 @@
 
     let hotspots = createDefaultHotspots();
     let activeHotspotId = hotspots[0].id;
+    const DELETED_KEY = 'convites_3paginas_deleted_v7';
     let savedProjects = [];
+    let deletedProjectIds = new Set();
     let currentProjectId = null;
     let isGuestLockedMode = false;
     let toastTimeout = null;
+
+    function loadDeletedIds() {
+      try {
+        const raw = localStorage.getItem(DELETED_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return new Set(arr.map(String));
+        }
+      } catch (e) {}
+      return new Set();
+    }
+
+    function persistDeletedIds() {
+      try {
+        localStorage.setItem(DELETED_KEY, JSON.stringify(Array.from(deletedProjectIds)));
+      } catch (e) {}
+    }
+
+    function markDeleted(proj) {
+      if (!proj) return;
+      if (proj.id) deletedProjectIds.add(String(proj.id));
+      if (proj.slug) deletedProjectIds.add('slug:' + sanitizeSlug(proj.slug));
+      if (proj.name) deletedProjectIds.add('slug:' + sanitizeSlug(proj.name));
+      persistDeletedIds();
+    }
+
+    function isMarkedDeleted(proj) {
+      if (!proj) return false;
+      if (proj.id && deletedProjectIds.has(String(proj.id))) return true;
+      const sl = sanitizeSlug(proj.slug || proj.name || '');
+      if (sl && deletedProjectIds.has('slug:' + sl)) return true;
+      return false;
+    }
+
+    deletedProjectIds = loadDeletedIds();
 
     function escapeHtml(str) {
       return String(str || '')
@@ -542,25 +579,13 @@
     }
 
     function loadInitialProjects() {
-      try {
-        const currentRaw = localStorage.getItem(STORAGE_KEY);
-        if (currentRaw !== null) {
-          const parsedCurrent = JSON.parse(currentRaw);
-          if (Array.isArray(parsedCurrent)) {
-            return parsedCurrent;
-          }
-        }
-      } catch (e) {}
-
-      const legacyKeys = ['convites_3paginas_v6', 'convites_3paginas_v5', 'convites_3paginas_v4', 'convites_3paginas_v3', 'convites_3paginas_v2', 'convites_3paginas_v1'];
-      for (const k of legacyKeys) {
+      const keysToTry = [STORAGE_KEY, 'convites_3paginas_v6', 'convites_3paginas_v5'];
+      for (const k of keysToTry) {
         try {
           const raw = localStorage.getItem(k);
-          if (raw !== null) {
+          if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-              localStorage.removeItem(k);
               return parsed;
             }
           }
@@ -569,7 +594,7 @@
       return [];
     }
 
-    savedProjects = loadInitialProjects();
+    savedProjects = loadInitialProjects().filter((p) => !isMarkedDeleted(p));
 
     function saveStorageSafe(key, value) {
       try {
@@ -581,9 +606,6 @@
     }
 
     function persistProjects() {
-      ['convites_3paginas_v6', 'convites_3paginas_v5', 'convites_3paginas_v4', 'convites_3paginas_v3', 'convites_3paginas_v2', 'convites_3paginas_v1'].forEach((oldKey) => {
-        try { localStorage.removeItem(oldKey); } catch (e) {}
-      });
       if (!saveStorageSafe(STORAGE_KEY, savedProjects)) {
         const compact = savedProjects.map((p) => ({
           ...p,
@@ -593,18 +615,7 @@
           } : undefined
         }));
         savedProjects = compact;
-        if (!saveStorageSafe(STORAGE_KEY, compact)) {
-          const minimal = compact.map((p) => ({
-            ...p,
-            state: p.state ? {
-              ...p.state,
-              p1: (p.state.p1 || '').startsWith('data:') ? '' : (p.state.p1 || ''),
-              p3: (p.state.p3 || '').startsWith('data:') ? '' : (p.state.p3 || '')
-            } : undefined
-          }));
-          savedProjects = minimal;
-          saveStorageSafe(STORAGE_KEY, minimal);
-        }
+        saveStorageSafe(STORAGE_KEY, compact);
       }
     }
 
@@ -833,12 +844,14 @@
 
     function autoSaveSilent() {
       const state = getCurrentState(true);
-      const hasAnyContent = state.n || state.p1 || state.v || state.p3 || state.hs.some((h) => String(h.val || '').trim());
+      const hasAnyContent = state.n || state.p1 || state.v || state.p3 || state.hs.some((h) => h.val);
       if (!hasAnyContent) return;
 
       const slug = getInviteSlug(state);
       const id = currentProjectId || `proj-${slug}-${Date.now()}`;
       currentProjectId = id;
+      deletedProjectIds.delete(String(id));
+      persistDeletedIds();
 
       const record = {
         id,
@@ -850,7 +863,7 @@
         state
       };
 
-      const existingIdx = savedProjects.findIndex((p) => String(p.id) === String(id));
+      const existingIdx = savedProjects.findIndex((p) => p.id === id || p.slug === slug);
       if (existingIdx >= 0) {
         savedProjects[existingIdx] = record;
       } else {
@@ -1172,7 +1185,7 @@
     function saveCurrentProject() {
       const state = getCurrentState(true);
       const slug = getInviteSlug(state);
-      const id = currentProjectId || `proj-${slug}-${Date.now()}`;
+      const id = currentProjectId || `proj-${slug}`;
       currentProjectId = id;
 
       const record = {
@@ -1185,7 +1198,7 @@
         state
       };
 
-      const existingIdx = savedProjects.findIndex((p) => String(p.id) === String(id));
+      const existingIdx = savedProjects.findIndex((p) => p.id === id || p.slug === slug);
       if (existingIdx >= 0) {
         savedProjects[existingIdx] = record;
       } else {
@@ -1234,43 +1247,56 @@
       syncAll();
     }
 
-    function deleteProject(id, indexFallback) {
-      const targetId = String(id || '');
-      const beforeLen = savedProjects.length;
-      savedProjects = savedProjects.filter((p, idx) => {
-        if (targetId && p && p.id !== undefined && p.id !== null) {
-          return String(p.id) !== targetId;
-        }
-        return idx !== indexFallback;
-      });
-      if (savedProjects.length === beforeLen && typeof indexFallback === 'number' && indexFallback >= 0) {
-        savedProjects.splice(indexFallback, 1);
+    function deleteProject(id) {
+      const target = savedProjects.find((p) => String(p.id) === String(id));
+      if (target) {
+        markDeleted(target);
+      } else if (id) {
+        deletedProjectIds.add(String(id));
+        persistDeletedIds();
       }
-      if (String(currentProjectId) === targetId) currentProjectId = null;
+      savedProjects = savedProjects.filter((p) => String(p.id) !== String(id));
+      if (currentProjectId === id) {
+        currentProjectId = null;
+      }
       persistProjects();
       renderSavedProjects();
     }
 
     function purgeExpiredProjects() {
       const before = savedProjects.length;
+      const expiredItems = savedProjects.filter((p) => isEventExpired(p.eventDate));
+      expiredItems.forEach((p) => markDeleted(p));
       savedProjects = savedProjects.filter((p) => !isEventExpired(p.eventDate));
+      if (currentProjectId && !savedProjects.some((p) => p.id === currentProjectId)) {
+        currentProjectId = null;
+      }
       persistProjects();
       renderSavedProjects();
       alert(`${before - savedProjects.length} convite(s) expirado(s) removido(s).`);
     }
 
-    function purgeUnnamedProjects() {
-      const before = savedProjects.length;
+    function deleteUnnamedProjects() {
+      const unnamed = savedProjects.filter((p) => {
+        const nm = String(p.name || '').trim().toLowerCase();
+        return !nm || nm === 'convite sem nome' || nm === 'convite especial';
+      });
+      if (!unnamed.length) {
+        alert('Não há itens sem nome na lista.');
+        return;
+      }
+      unnamed.forEach((p) => {
+        if (p.id) deletedProjectIds.add(String(p.id));
+        if (p.id === currentProjectId) currentProjectId = null;
+      });
+      persistDeletedIds();
       savedProjects = savedProjects.filter((p) => {
         const nm = String(p.name || '').trim().toLowerCase();
         return nm && nm !== 'convite sem nome' && nm !== 'convite especial';
       });
-      if (currentProjectId && !savedProjects.some((p) => String(p.id) === String(currentProjectId))) {
-        currentProjectId = null;
-      }
       persistProjects();
       renderSavedProjects();
-      alert(`${before - savedProjects.length} item(ns) sem nome removido(s).`);
+      alert(`${unnamed.length} item(ns) sem nome removido(s).`);
     }
 
     function renderSavedProjects() {
@@ -1280,10 +1306,7 @@
         return;
       }
 
-      list.innerHTML = savedProjects.map((p, idx) => {
-        if (!p.id) {
-          p.id = `proj-auto-${idx}-${Date.now()}`;
-        }
+      list.innerHTML = savedProjects.map((p) => {
         const expired = isEventExpired(p.eventDate);
         const dateLabel = p.eventDate ? formatDateBr(p.eventDate) : 'Sem data limite';
         return `
@@ -1309,7 +1332,7 @@
               </button>
               <button
                 type="button"
-                onclick="deleteProject('${escapeHtml(p.id)}', ${idx})"
+                onclick="deleteProject('${escapeHtml(p.id)}')"
                 class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-950/60 hover:bg-rose-900 text-rose-200"
               >
                 Excluir
@@ -1404,7 +1427,7 @@
   <script>
     const DATA = ${payloadJson};
     function isExp(iso) {
-      if (!iso || !/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return false;
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
       const [y, m, d] = iso.split('-').map(Number);
       return Date.now() > new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
     }
