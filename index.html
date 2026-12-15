@@ -6,6 +6,7 @@
   <meta property="og:title" content="Convite — convitesconexoesmagia" />
   <title id="pageTitle">Convite — convitesconexoesmagia</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -487,6 +488,82 @@
 
   <script>
     const STORAGE_KEY = 'convites_3paginas_v6';
+
+    // Dados do Supabase para salvar e carregar imagens, vídeos e convites sem login
+    const SUPABASE_CONFIG = {
+      url: 'https://efrewqpxnbzwaxgtoqxm.supabase.co',
+      anonKey: 'COLE_AQUI_SUA_ANON_KEY_DO_SUPABASE',
+      bucket: 'convites-media',
+      table: 'invites'
+    };
+
+    const supabaseClient =
+      SUPABASE_CONFIG.url.startsWith('http') &&
+      SUPABASE_CONFIG.anonKey &&
+      !SUPABASE_CONFIG.anonKey.startsWith('COLE_AQUI_') &&
+      window.supabase
+        ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
+        : null;
+
+    async function uploadFileToSupabase(file, folder) {
+      if (!supabaseClient || !file) return null;
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const baseName = (file.name.replace(/\.[^/.]+$/, '') || 'arquivo')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40);
+      const path = `${folder}/${Date.now()}-${baseName}.${ext || 'bin'}`;
+      const { error } = await supabaseClient.storage
+        .from(SUPABASE_CONFIG.bucket)
+        .upload(path, file, { cacheControl: '3600', upsert: false });
+      if (error) {
+        console.error('Falha ao enviar mídia para o Supabase:', error);
+        return null;
+      }
+      const { data } = supabaseClient.storage
+        .from(SUPABASE_CONFIG.bucket)
+        .getPublicUrl(path);
+      return data && data.publicUrl ? data.publicUrl : null;
+    }
+
+    async function syncInviteToSupabaseTable(slug, state) {
+      if (!supabaseClient || !SUPABASE_CONFIG.table) return;
+      try {
+        await supabaseClient
+          .from(SUPABASE_CONFIG.table)
+          .upsert(
+            {
+              slug: slug,
+              client_name: state.n || '',
+              event_date: state.d || null,
+              payload: state
+            },
+            { onConflict: 'slug' }
+          );
+      } catch (err) {
+        console.error('Falha ao sincronizar convite na tabela Supabase:', err);
+      }
+    }
+
+    async function fetchInviteFromSupabaseTable(slug) {
+      if (!supabaseClient || !SUPABASE_CONFIG.table || !slug) return null;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_CONFIG.table)
+          .select('payload')
+          .eq('slug', slug)
+          .maybeSingle();
+        if (error || !data || !data.payload) return null;
+        return data.payload;
+      } catch (err) {
+        console.error('Falha ao buscar convite no Supabase:', err);
+        return null;
+      }
+    }
+
     const DEFAULT_INVITE_MSG = 'Você acaba de receber o convite especial de {nome}! Clique no link abaixo para abrir:';
 
     let p1DataUrl = '';
@@ -617,12 +694,24 @@
           p3DataUrl = compressed;
         }
         syncAll();
+
+        const publicUrl = await uploadFileToSupabase(file, target === 'p1' ? 'capas' : 'artes');
+        if (publicUrl) {
+          if (target === 'p1') {
+            p1DataUrl = '';
+            document.getElementById('p1ImageUrl').value = publicUrl;
+          } else {
+            p3DataUrl = '';
+            document.getElementById('p3ImageUrl').value = publicUrl;
+          }
+          syncAll();
+        }
       } catch (err) {
         alert('Não foi possível carregar essa imagem. Tente outro arquivo JPG ou PNG.');
       }
     }
 
-    function handleLocalVideoUpload(event) {
+    async function handleLocalVideoUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       p2FileName = file.name;
@@ -640,6 +729,14 @@
         reader.readAsDataURL(file);
       }
       syncAll();
+
+      const publicUrl = await uploadFileToSupabase(file, 'videos');
+      if (publicUrl) {
+        p2DataUrl = '';
+        p2FileName = '';
+        document.getElementById('p2VideoUrl').value = publicUrl;
+        syncAll();
+      }
     }
 
     function handleUrlInput(target) {
@@ -1019,7 +1116,7 @@ ${link}`;
       syncAll();
     }
 
-    function saveCurrentProject() {
+    async function saveCurrentProject() {
       try {
         const state = getCurrentState();
         const safeSlug = getInviteSlug(state);
@@ -1066,6 +1163,8 @@ ${link}`;
           };
           saveStorageSafe(`convite_slug_${safeSlug}`, slugWithoutHeavyMedia);
         }
+
+        await syncInviteToSupabaseTable(safeSlug, slugState);
 
         persistProjects();
         renderSavedProjects();
@@ -1434,7 +1533,7 @@ ${link}`;
       if (ogTitle) ogTitle.setAttribute('content', `Convite — ${niceName}`);
     }
 
-    (function init() {
+    (async function init() {
       const params = new URLSearchParams(window.location.search);
       const slugParam = params.get('convite');
       const token = params.get('c');
@@ -1446,15 +1545,16 @@ ${link}`;
       }
 
       if (slugParam) {
+        const cleanSlug = sanitizeSlug(slugParam);
         try {
-          const rawBySlug = localStorage.getItem(`convite_slug_${sanitizeSlug(slugParam)}`);
+          const rawBySlug = localStorage.getItem(`convite_slug_${cleanSlug}`);
           if (rawBySlug) {
             const parsed = JSON.parse(rawBySlug);
             updateGuestMetaTitle(parsed.n, slugParam);
             renderGuestInvite(parsed);
             return;
           }
-          const matched = savedProjects.find((p) => (p.slug || sanitizeSlug(p.name)) === sanitizeSlug(slugParam));
+          const matched = savedProjects.find((p) => (p.slug || sanitizeSlug(p.name)) === cleanSlug);
           if (matched) {
             updateGuestMetaTitle(matched.name, slugParam);
             renderGuestInvite({
@@ -1468,6 +1568,12 @@ ${link}`;
               p3: matched.p3Data || matched.p3Url || '',
               hs: matched.hs || []
             });
+            return;
+          }
+          const remotePayload = await fetchInviteFromSupabaseTable(cleanSlug);
+          if (remotePayload) {
+            updateGuestMetaTitle(remotePayload.n, slugParam);
+            renderGuestInvite(remotePayload);
             return;
           }
         } catch (e) {}
