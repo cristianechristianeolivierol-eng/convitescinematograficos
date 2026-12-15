@@ -672,6 +672,47 @@
       }
     }
 
+    function sanitizeMediaUrl(raw) {
+      const clean = String(raw || '').trim();
+      if (!clean) return '';
+      if (clean.startsWith('blob:')) return '';
+      return clean;
+    }
+
+    function normalizeInviteState(rawState, fallbackSlug = '') {
+      const s = rawState && typeof rawState === 'object' ? rawState : {};
+      const p1Raw = s.p1 || s.p1Url || s.p1Data || '';
+      const vRaw = s.v || s.vUrl || s.vData || '';
+      const p3Raw = s.p3 || s.p3Url || s.p3Data || '';
+      return {
+        n: String(s.n || s.name || fallbackSlug || '').trim(),
+        d: String(s.d || s.eventDate || s.event_date || '').trim(),
+        t: String(s.t || s.theme || '').trim(),
+        msg: String(s.msg || DEFAULT_INVITE_MSG),
+        p1: sanitizeMediaUrl(p1Raw),
+        cta: String(s.cta || 'Clique aqui').trim() || 'Clique aqui',
+        v: sanitizeMediaUrl(vRaw),
+        p3: sanitizeMediaUrl(p3Raw),
+        hs: Array.isArray(s.hs) ? s.hs : []
+      };
+    }
+
+    function mergeInviteStates(primary, secondary) {
+      const a = normalizeInviteState(primary);
+      const b = normalizeInviteState(secondary);
+      return {
+        n: a.n || b.n,
+        d: a.d || b.d,
+        t: a.t || b.t,
+        msg: a.msg || b.msg,
+        p1: a.p1 || b.p1,
+        cta: a.cta || b.cta,
+        v: a.v || b.v,
+        p3: a.p3 || b.p3,
+        hs: (a.hs && a.hs.length > 0) ? a.hs : (b.hs || [])
+      };
+    }
+
     function loadSupabaseConfig() {
       try {
         const raw = localStorage.getItem(SB_CONFIG_KEY);
@@ -1885,28 +1926,28 @@ ${link}`;
     function showGuestNotFoundScreen(slug) {
       isolateGuestDom();
       hideAllGuestScreens();
-      const niceName = slug ? slug.replace(/-/g, ' ') : '';
-      document.getElementById('guestNotFoundTitle').textContent = niceName
-        ? `Convite de ${niceName}`
-        : 'Convite não encontrado';
+      const niceName = String(slug || '').trim().replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const titleEl = document.getElementById('guestNotFoundTitle');
+      if (titleEl) {
+        titleEl.textContent = niceName ? `Convite de ${niceName}` : 'Convite não encontrado';
+      }
       document.getElementById('guestNotFoundScreen').classList.remove('hidden');
     }
 
     function showGuestExpiredScreen(state) {
+      isolateGuestDom();
       hideAllGuestScreens();
-      const vid = document.getElementById('p2Video');
-      if (vid && !vid.paused) vid.pause();
-
-      const expiredEl = document.getElementById('guestExpiredScreen');
-      expiredEl.classList.remove('hidden');
-
-      const formattedDate = formatDateBr(state && state.d);
-      document.getElementById('guestExpiredDateInfo').textContent = formattedDate
-        ? `Evento de ${formattedDate} — encerrado às 23:59.`
-        : '';
+      const dateStr = formatDateBr(state && state.d ? state.d : '');
+      const infoEl = document.getElementById('guestExpiredDateInfo');
+      if (infoEl) {
+        infoEl.textContent = dateStr ? `Encerrado às 23:59 do dia ${dateStr}.` : '';
+      }
+      document.getElementById('guestExpiredScreen').classList.remove('hidden');
     }
 
-    function renderGuestInvite(state) {
+    function renderGuestInvite(rawState) {
+      const state = normalizeInviteState(rawState);
+
       if (isGuestModeUrl()) {
         isolateGuestDom();
       } else {
@@ -1926,6 +1967,11 @@ ${link}`;
       const p1Img = document.getElementById('p1Image');
       const p1Fallback = document.getElementById('p1FallbackBg');
       if (state.p1) {
+        p1Img.onerror = () => {
+          p1Img.classList.add('hidden');
+          p1Fallback.classList.remove('hidden');
+          document.getElementById('p1FallbackTitle').textContent = state.n || 'Convite Especial';
+        };
         p1Img.src = state.p1;
         p1Img.classList.remove('hidden');
         p1Fallback.classList.add('hidden');
@@ -1939,22 +1985,37 @@ ${link}`;
       const p2Video = document.getElementById('p2Video');
       const p2Empty = document.getElementById('p2VideoEmpty');
       if (state.v) {
+        p2Video.preload = 'metadata';
+        p2Video.onerror = () => {
+          p2Video.classList.add('hidden');
+          p2Empty.textContent = 'Não foi possível reproduzir este vídeo. Verifique se o link público é direto (MP4) e acessível.';
+          p2Empty.classList.remove('hidden');
+        };
         p2Video.src = state.v;
+        p2Video.load();
         p2Video.classList.remove('hidden');
         p2Empty.classList.add('hidden');
       } else {
+        p2Video.removeAttribute('src');
         p2Video.classList.add('hidden');
+        p2Empty.textContent = 'Vídeo ainda não vinculado.';
         p2Empty.classList.remove('hidden');
       }
 
       const p3Img = document.getElementById('p3ArtImage');
       const p3Fallback = document.getElementById('p3FallbackArt');
       if (state.p3) {
+        p3Img.onerror = () => {
+          p3Img.classList.add('hidden');
+          p3Fallback.textContent = 'Não foi possível carregar a arte da Página 3.';
+          p3Fallback.classList.remove('hidden');
+        };
         p3Img.src = state.p3;
         p3Img.classList.remove('hidden');
         p3Fallback.classList.add('hidden');
       } else {
         p3Img.classList.add('hidden');
+        p3Fallback.textContent = 'Arte da Página 3 não carregada.';
         p3Fallback.classList.remove('hidden');
       }
 
@@ -2012,7 +2073,7 @@ ${link}`;
       } else if (pageNum === 2) {
         p2.classList.remove('hidden');
         if (vid && vid.src) {
-          vid.currentTime = 0;
+          try { vid.currentTime = 0; } catch (e) {}
           vid.play().catch(() => {});
         }
       } else if (pageNum === 3) {
@@ -2168,31 +2229,56 @@ ${link}`;
       }
 
       if (slugParam) {
+        let localCandidate = null;
         try {
           const rawBySlug = localStorage.getItem(`convite_slug_${sanitizeSlug(slugParam)}`);
           if (rawBySlug) {
-            const parsed = JSON.parse(rawBySlug);
-            updateGuestMetaTitle(parsed.n, slugParam);
-            renderGuestInvite(parsed);
-            return;
-          }
-          const matched = savedProjects.find((p) => (p.slug || sanitizeSlug(p.name)) === sanitizeSlug(slugParam));
-          if (matched) {
-            updateGuestMetaTitle(matched.name, slugParam);
-            renderGuestInvite({
-              n: matched.name,
-              d: matched.eventDate || '',
-              t: matched.theme,
-              msg: matched.msg,
-              p1: matched.p1Url || matched.p1Data || '',
-              cta: matched.cta || 'Clique aqui',
-              v: matched.vUrl || matched.vData || '',
-              p3: matched.p3Url || matched.p3Data || '',
-              hs: matched.hs || []
-            });
-            return;
+            localCandidate = normalizeInviteState(JSON.parse(rawBySlug), slugParam);
+          } else {
+            const matched = savedProjects.find((p) => (p.slug || sanitizeSlug(p.name)) === sanitizeSlug(slugParam));
+            if (matched) {
+              localCandidate = normalizeInviteState({
+                n: matched.name,
+                d: matched.eventDate || '',
+                t: matched.theme,
+                msg: matched.msg,
+                p1: matched.p1Url || matched.p1Data || '',
+                cta: matched.cta || 'Clique aqui',
+                v: matched.vUrl || matched.vData || '',
+                p3: matched.p3Url || matched.p3Data || '',
+                hs: matched.hs || []
+              }, slugParam);
+            }
           }
         } catch (e) {}
+
+        if (isSupabaseReady()) {
+          fetchInviteBySlugFromSupabase(slugParam).then((remoteInvite) => {
+            const merged = remoteInvite
+              ? mergeInviteStates(remoteInvite, localCandidate)
+              : localCandidate;
+            if (merged && (merged.n || merged.p1 || merged.v || merged.p3)) {
+              updateGuestMetaTitle(merged.n, slugParam);
+              renderGuestInvite(merged);
+            } else {
+              showGuestNotFoundScreen(slugParam);
+            }
+          }).catch(() => {
+            if (localCandidate && (localCandidate.n || localCandidate.p1 || localCandidate.v || localCandidate.p3)) {
+              updateGuestMetaTitle(localCandidate.n, slugParam);
+              renderGuestInvite(localCandidate);
+            } else {
+              showGuestNotFoundScreen(slugParam);
+            }
+          });
+          return;
+        }
+
+        if (localCandidate && (localCandidate.n || localCandidate.p1 || localCandidate.v || localCandidate.p3)) {
+          updateGuestMetaTitle(localCandidate.n, slugParam);
+          renderGuestInvite(localCandidate);
+          return;
+        }
       }
 
       if (token) {
@@ -2205,20 +2291,7 @@ ${link}`;
       }
 
       if (slugParam || token) {
-        if (slugParam && isSupabaseReady()) {
-          fetchInviteBySlugFromSupabase(slugParam).then((remoteInvite) => {
-            if (remoteInvite) {
-              updateGuestMetaTitle(remoteInvite.n, slugParam);
-              renderGuestInvite(remoteInvite);
-            } else {
-              showGuestNotFoundScreen(slugParam);
-            }
-          }).catch(() => {
-            showGuestNotFoundScreen(slugParam);
-          });
-        } else {
-          showGuestNotFoundScreen(slugParam);
-        }
+        showGuestNotFoundScreen(slugParam);
         return;
       }
 
