@@ -48,7 +48,6 @@
   </style>
 </head>
 <body class="min-h-screen bg-[#050814] text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-  <!-- Toast / Mensagem de feedback sem alert() -->
   <div
     id="toastBanner"
     class="fixed top-4 right-4 z-[100] hidden max-w-sm rounded-2xl border border-cyan-400/30 bg-slate-900/95 px-4 py-3 text-xs font-medium text-slate-100 shadow-2xl backdrop-blur-md transition-all"
@@ -56,11 +55,8 @@
     aria-live="polite"
   ></div>
 
-  <!-- ===================================================================== -->
-  <!-- MODO CONVIDADO (EXCLUSIVO AO ABRIR LINK COM ?convite= OU ?c=)        -->
-  <!-- ===================================================================== -->
+  <!-- MODO CONVIDADO -->
   <main id="guestView" class="hidden min-h-screen w-full bg-[#050814] text-white">
-    <!-- TELA DE CARREGAMENTO -->
     <section
       id="guestLoadingScreen"
       class="flex min-h-screen w-full flex-col items-center justify-center gap-4 px-6 text-center"
@@ -70,7 +66,6 @@
       <p class="max-w-xs text-xs text-slate-400">Buscando os detalhes na nuvem com segurança.</p>
     </section>
 
-    <!-- TELA DE CONVITE NÃO ENCONTRADO -->
     <section
       id="guestNotFoundScreen"
       class="hidden flex min-h-screen w-full flex-col items-center justify-center gap-4 px-6 text-center"
@@ -85,7 +80,6 @@
       <p id="guestNotFoundDiag" class="max-w-xs text-[11px] leading-relaxed text-amber-300/90"></p>
     </section>
 
-    <!-- TELA DE CONVITE EXPIRADO -->
     <section
       id="guestExpiredScreen"
       class="hidden flex min-h-screen w-full flex-col items-center justify-center gap-4 px-6 text-center"
@@ -99,9 +93,7 @@
       </p>
     </section>
 
-    <!-- EXPERIÊNCIA PRINCIPAL DO CONVIDADO (3 PÁGINAS) -->
     <div id="guestExperience" class="hidden min-h-screen w-full">
-      <!-- PÁGINA 1: CAPA -->
       <section id="guestPage1" class="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-5 py-10">
         <img
           id="g1BgImage"
@@ -140,7 +132,6 @@
         </div>
       </section>
 
-      <!-- PÁGINA 2: VÍDEO -->
       <section id="guestPage2" class="hidden relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-5 py-10">
         <img
           id="g2BgImage"
@@ -191,7 +182,6 @@
         </div>
       </section>
 
-      <!-- PÁGINA 3: ARTE INTERATIVA COM BOTÕES INVISÍVEIS -->
       <section id="guestPage3" class="hidden relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 py-8">
         <img
           id="g3BgImage"
@@ -239,7 +229,6 @@
       </section>
     </div>
 
-    <!-- MODAL DE INFORMAÇÃO / AÇÃO PARA O CONVIDADO -->
     <div
       id="guestActionModal"
       class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -270,12 +259,9 @@
     </div>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- PAINEL ADMINISTRATIVO DO CRIADOR (REMOVIDO AUTOMATICAMENTE EM ?convite=) -->
-  <!-- ===================================================================== -->
+  <!-- PAINEL ADMINISTRATIVO -->
   <div id="adminPanel" class="min-h-screen w-full px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-7xl space-y-6">
-      <!-- CABEÇALHO -->
       <header class="glass-card flex flex-col justify-between gap-4 rounded-3xl p-5 sm:flex-row sm:items-center">
         <div>
           <span class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
@@ -307,7 +293,6 @@
         </div>
       </header>
 
-      <!-- LINK GERADO DO CONVIDADO -->
       <section class="glass-card rounded-3xl p-5">
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div>
@@ -364,7 +349,6 @@
         </div>
       </section>
 
-      <!-- CONEXÃO SUPABASE + PRÉ-VISUALIZAÇÃO PÁGINA 3 -->
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section class="glass-card space-y-4 rounded-3xl p-5 lg:col-span-7">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -473,7 +457,6 @@
           </div>
         </section>
 
-        <!-- PRÉ-VISUALIZAÇÃO INTERATIVA DA PÁGINA 3 -->
         <section class="glass-card flex flex-col justify-between rounded-3xl p-5 lg:col-span-5">
           <div class="mb-3 flex items-center justify-between gap-2">
             <div>
@@ -505,9 +488,7 @@
         </section>
       </div>
 
-      <!-- IDENTIFICAÇÃO DO PROJETO E CONTEÚDO DAS 3 PÁGINAS -->
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <!-- COLUNA ESQUERDA: DADOS GERAIS, PÁGINA 1 E PÁGINA 2 -->
         <div class="space-y-6 lg:col-span-7">
           <section class="glass-card space-y-4 rounded-3xl p-5">
             <h2 class="text-sm font-bold uppercase tracking-wider text-white">
@@ -555,7 +536,6 @@
             </div>
           </section>
 
-          <!-- PÁGINA 1 -->
           <section class="glass-card space-y-4 rounded-3xl p-5">
             <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300">
               Página 1 — Capa do Convite
@@ -668,7 +648,6 @@
             </div>
           </section>
 
-          <!-- PÁGINA 2 -->
           <section class="glass-card space-y-4 rounded-3xl p-5">
             <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300">
               Página 2 — Vídeo Especial
@@ -741,7 +720,6 @@
           </section>
         </div>
 
-        <!-- COLUNA DIREITA: PÁGINA 3 E BOTÕES INVISÍVEIS -->
         <div class="space-y-6 lg:col-span-5">
           <section class="glass-card space-y-4 rounded-3xl p-5">
             <div class="flex items-center justify-between gap-2">
@@ -794,13 +772,11 @@
               </div>
             </div>
 
-            <!-- SELETOR DE BOTÕES CADASTRADOS -->
             <div class="space-y-2">
               <p class="text-xs font-medium text-slate-300">Botões / Círculos na Arte</p>
               <div id="hotspotsList" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- EDITOR DO BOTÃO SELECIONADO -->
             <div id="hotspotEditorBox" class="space-y-3 rounded-2xl border border-slate-700/80 bg-slate-950/75 p-4">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-white">Configurar Botão Selecionado</span>
@@ -917,7 +893,6 @@
             </div>
           </section>
 
-          <!-- LISTA DE CONVITES SALVOS -->
           <section class="glass-card space-y-3 rounded-3xl p-5">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold uppercase tracking-wider text-white">
@@ -939,9 +914,6 @@
   </div>
 
   <script>
-    // =======================================================================
-    // CONFIGURAÇÕES PADRÃO E CHAVES DE LEITURA PÚBLICA
-    // =======================================================================
     const DEFAULT_SB_URL = 'https://uevgfzuosfudlokwkoxr.supabase.co';
     const DEFAULT_SB_BUCKET = 'convites-media';
     const EMBEDDED_PUBLIC_ANON_KEY =
@@ -962,9 +934,6 @@
     let currentProject = createDefaultProject();
     let selectedHotspotId = null;
 
-    // =======================================================================
-    // DETECÇÃO DE MODO CONVIDADO (?convite= OU ?c=)
-    // =======================================================================
     function getGuestInviteParam() {
       try {
         const params = new URLSearchParams(window.location.search || '');
@@ -978,7 +947,6 @@
     const GUEST_INVITE_PARAM = getGuestInviteParam();
     const IS_GUEST_MODE = Boolean(GUEST_INVITE_PARAM);
 
-    // Em modo convidado, remove o painel administrativo do DOM imediatamente
     if (IS_GUEST_MODE) {
       const adminEl = document.getElementById('adminPanel');
       if (adminEl) {
@@ -986,9 +954,6 @@
       }
     }
 
-    // =======================================================================
-    // UTILITÁRIOS GERAIS
-    // =======================================================================
     function showToast(message, isError = false) {
       const toast = document.getElementById('toastBanner');
       if (!toast) return;
@@ -1080,9 +1045,6 @@
       return enabled && Boolean(getSupabaseUrl()) && Boolean(getWriteApiKey());
     }
 
-    // =======================================================================
-    // ESTRUTURA DE PROJETO E HOTSPOTS
-    // =======================================================================
     function createDefaultHotspot(index = 1, x = 50, y = 72) {
       return {
         id: `hs_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -1184,9 +1146,6 @@
       };
     }
 
-    // =======================================================================
-    // ARMAZENAMENTO LOCAL E SUPABASE
-    // =======================================================================
     function loadSupabaseConfig() {
       try {
         const saved = localStorage.getItem(STORAGE_SB_CONFIG_KEY);
@@ -1511,9 +1470,6 @@
       }
     }
 
-    // =======================================================================
-    // PAINEL DO CRIADOR — EDIÇÃO DE PROJETO E HOTSPOTS
-    // =======================================================================
     function getShareUrlForSlug(slug) {
       const clean = slugify(slug || currentProject.slug || currentProject.clientName || 'convite');
       const base = `${window.location.origin}${window.location.pathname}`;
@@ -1751,9 +1707,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    // =======================================================================
-    // HOTSPOTS (BOTÕES INVISÍVEIS NA PÁGINA 3)
-    // =======================================================================
     function getSelectedHotspot() {
       const list = currentProject.p3.hotspots || [];
       return list.find(h => h.id === selectedHotspotId) || list[0] || null;
@@ -1893,9 +1846,6 @@
         .join('');
     }
 
-    // =======================================================================
-    // MODO CONVIDADO — RENDERIZAÇÃO DAS 3 PÁGINAS
-    // =======================================================================
     function hideAllGuestScreens() {
       ['guestLoadingScreen', 'guestNotFoundScreen', 'guestExpiredScreen', 'guestExperience'].forEach(id => {
         const el = document.getElementById(id);
@@ -2013,7 +1963,6 @@
       const p = normalizeProjectData(project);
       document.title = `${p.clientName || p.slug} — Convite`;
 
-      // Página 1
       const g1Bg = document.getElementById('g1BgImage');
       const g1Card = document.getElementById('g1CardImage');
       const bg1 = normalizeMediaUrl(p.p1.bgUrl || p.p1.imageUrl);
@@ -2044,7 +1993,6 @@
       document.getElementById('g1Subtitle').textContent = p.p1.subtitle || '';
       document.getElementById('g1CtaLabel').textContent = p.p1.ctaLabel || 'Clique aqui';
 
-      // Página 2
       const g2Bg = document.getElementById('g2BgImage');
       const bg2 = normalizeMediaUrl(p.p2.bgUrl || p.p1.imageUrl);
       if (g2Bg) {
@@ -2080,7 +2028,6 @@
         }
       }
 
-      // Página 3
       const g3Bg = document.getElementById('g3BgImage');
       const bg3 = normalizeMediaUrl(p.p3.bgUrl || p.p3.artUrl);
       if (g3Bg) {
@@ -2170,9 +2117,6 @@
       populateGuestPages(project);
     }
 
-    // =======================================================================
-    // INICIALIZAÇÃO
-    // =======================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       loadSupabaseConfig();
 
